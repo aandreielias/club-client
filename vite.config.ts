@@ -4,6 +4,18 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 const MAP_TILES = 'https://tiles.openfreemap.org';
 
+/** http builds: every import of the mock (code, seed data, demo files) resolves to an empty module, so none of it ships. */
+function withoutMock(env: Record<string, string>): Plugin {
+  const empty = '\0empty-mock';
+  return {
+    name: 'without-mock',
+    apply: 'build',
+    enforce: 'pre',
+    resolveId: (id) => (env.VITE_API_MODE === 'http' && /(^|\/)mock(\/[\w.-]+)?$/.test(id) ? empty : null),
+    load: (id) => (id === empty ? 'export {};' : null),
+  };
+}
+
 /**
  * Content Security Policy as a meta tag (kept with the build; Cloudflare Pages could send it as a header too), built only: the dev server needs its own
  * HMR socket and inline helpers. API, Supabase (auth), the file storage (presigned R2 links) and map tiles are the only other origins.
@@ -39,7 +51,7 @@ function csp(env: Record<string, string>): Plugin {
 // Root base: the app lives at app.<domain>/, and deep links (`/tasks/<id>`) load the same index.html and assets.
 export default defineConfig(({ mode }) => ({
   base: '/',
-  plugins: [svelte(), csp(loadEnv(mode, '.', 'VITE_'))],
+  plugins: [svelte(), withoutMock(loadEnv(mode, '.', 'VITE_')), csp(loadEnv(mode, '.', 'VITE_'))],
   // MapLibre's worker is a module (src/ui/LocationMap.svelte loads it by URL).
   worker: { format: 'es' },
   // the mock-server flows take ~1 s locally and several on CI runners
