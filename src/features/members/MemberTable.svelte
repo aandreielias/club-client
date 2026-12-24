@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ComponentProps } from 'svelte';
   import { recordMenu } from '../../ui/contextMenu';
   import { bus, windows } from '../../lib/container';
   import { WINDOW_OPEN } from '../../channels';
@@ -14,19 +15,14 @@
     toolbar = true,
     limit,
     emptyAction,
-    check,
+    bulk,
   }: {
     list: MemberListModel;
     toolbar?: boolean;
     limit?: number;
     emptyAction?: EmptyAction | null;
-    /** Selecting rows (bulk actions): a click toggles instead of opening. */
-    check?: {
-      checked: (m: MemberRow) => boolean;
-      toggle: (m: MemberRow) => void;
-      disabled?: (m: MemberRow) => boolean;
-      label: (m: MemberRow) => string;
-    };
+    /** Acting on several members at once (members page). */
+    bulk?: ComponentProps<typeof DataTable<MemberRow>>['bulk'];
   } = $props();
 </script>
 
@@ -37,8 +33,8 @@
   {emptyAction}
   rowKey={(m) => m.id}
   record={(m) => (m.nameOnly ? null : { kind: 'member', id: m.id, title: `${m.firstName} ${m.lastName}` })}
-  {check}
-  onopen={check ? undefined : (m) => !m.nameOnly && bus.publish(WINDOW_OPEN, { kind: 'member', id: m.id })}
+  {bulk}
+  onopen={(m) => !m.nameOnly && bus.publish(WINDOW_OPEN, { kind: 'member', id: m.id })}
   menu={(m) => (m.nameOnly ? [] : recordMenu('member', m.id))}
   selected={windows.current?.kind === 'member' ? windows.current.id : null}
   emptyText="Noch keine Mitglieder."

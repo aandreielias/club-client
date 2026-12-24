@@ -199,7 +199,7 @@
         {/if}
 
         {#if b.refs.length}
-          <h2>Verknüpft</h2>
+          <SectionHeading title="Verknüpft" />
           <LinkedRecords refs={b.refs} />
         {/if}
       {/if}

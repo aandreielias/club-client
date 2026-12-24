@@ -31,7 +31,7 @@ export const bookingActions: RecordActionProvider<Booking> = {
                     confirmed(
                       bus,
                       {
-                        title: 'Buchung stornieren',
+                        title: 'Buchung stornieren?',
                         message: `Eine Gegenbuchung über ${money(-b.amountCents)} mit heutigem Datum hebt „${b.text}“ auf.${transfer(b)}`,
                         confirmLabel: 'Stornieren',
                         danger: true,
@@ -54,7 +54,7 @@ export const bookingActions: RecordActionProvider<Booking> = {
                     confirmed(
                       bus,
                       {
-                        title: 'Buchung löschen',
+                        title: 'Buchung löschen?',
                         message: `„${b.text}“ und ihre Belege werden gelöscht.${transfer(b)}`,
                         confirmLabel: 'Löschen',
                         danger: true,
@@ -86,7 +86,7 @@ export const invoiceActions: RecordActionProvider<Invoice> = {
             run: () =>
               confirmed(
                 bus,
-                { title: 'Rechnung löschen', message: `„${i.text}“ und ihre Aufgabe werden gelöscht.`, confirmLabel: 'Löschen', danger: true },
+                { title: 'Rechnung löschen?', message: `„${i.text}“ und ihre Aufgabe werden gelöscht.`, confirmLabel: 'Löschen', danger: true },
                 () => financeApi.deleteInvoice(i.id),
                 'Rechnung gelöscht.',
               ),
@@ -126,7 +126,7 @@ export const chargeActions: RecordActionProvider<Charge> = {
                 confirmed(
                   bus,
                   {
-                    title: 'Beitrag löschen',
+                    title: 'Beitrag löschen?',
                     message: `Der Beitrag von ${money(c.amountCents)} wird gelöscht.`,
                     confirmLabel: 'Löschen',
                     danger: true,

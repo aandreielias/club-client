@@ -126,7 +126,7 @@
           <p class="empty">Kein Bestand.</p>
         {/if}
 
-        <h2>Benötigt für</h2>
+        <SectionHeading title="Benötigt für" />
         <AsyncView resource={uses}>
           {#snippet children(list)}
             {#if list.length}

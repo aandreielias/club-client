@@ -55,7 +55,7 @@
           <strong class:negative={account.balanceCents < 0}>{money(account.balanceCents)}</strong>
         </li>
       {:else}
-        <li class="muted">Noch keine Konten.</li>
+        <li class="empty">Noch keine Konten.</li>
       {/each}
     </ul>
   </Detail>

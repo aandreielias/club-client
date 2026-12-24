@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { bus, session } from '../../lib/container';
   import { yearLabel, yearOf } from '../../lib/time/clubYear';
   import { WINDOW_OPEN } from '../../channels';
@@ -23,7 +24,7 @@
 {:else if matches.value?.items.length}
   {@const list = matches.value}
   <section class="stack">
-    <h2>Spiele</h2>
+    <SectionHeading title="Spiele" />
     <p class="muted small">{list.won} gewonnen, {list.lost} verloren in der Saison {yearLabel(season, startMonth)}.</p>
     <ul class="rows">
       {#each list.items as m (m.appointmentId)}

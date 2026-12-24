@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { settings } from '../../settings';
   import { Resource } from '../../lib/state/Resource.svelte';
   import { permissions } from '../../lib/container';
@@ -50,7 +51,7 @@
   }
 </script>
 
-<h2>Eingeladene</h2>
+<SectionHeading title="Eingeladene" />
 {#if editing}
   <form class="stack" onsubmit={save} novalidate>
     <MemberChips

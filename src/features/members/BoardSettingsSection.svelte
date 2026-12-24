@@ -1,5 +1,5 @@
 <script lang="ts">
-  import InfoTip from '../../ui/InfoTip.svelte';
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { settings } from '../../settings';
   import { Action } from '../../lib/state/Action.svelte';
   import { SettingsDraft } from '../../lib/state/SettingsDraft.svelte';
@@ -110,11 +110,10 @@
   </SettingsForm>
 
   <section class="stack">
-    <h2>
-      Funktionen&nbsp;<InfoTip
-        text="Wie die Funktionen heißen, wie viele sie innehaben, wie lange eine Periode dauert und was eine Person zugleich innehaben darf."
-      />
-    </h2>
+    <SectionHeading
+      title="Funktionen"
+      hint="Wie die Funktionen heißen, wie viele sie innehaben, wie lange eine Periode dauert und was eine Person zugleich innehaben darf."
+    />
     <SettingsList
       {rows}
       kind="office-setting"

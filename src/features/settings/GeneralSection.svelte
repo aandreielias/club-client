@@ -8,7 +8,7 @@
 
   async function resetMockData() {
     const ok = await bus.request(CONFIRM, {
-      title: 'Testdaten zurücksetzen',
+      title: 'Testdaten zurücksetzen?',
       message: 'Alle Änderungen an Terminen, Aufgaben, Dateien und Mitgliedern im Testmodus gehen verloren. Die Seite lädt danach neu.',
       confirmLabel: 'Zurücksetzen',
       danger: true,

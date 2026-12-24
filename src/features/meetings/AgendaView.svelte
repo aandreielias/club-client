@@ -58,7 +58,7 @@
 {:else if meeting.agenda}
   <p class="text">{meeting.agenda}</p>
 {:else}
-  <p class="muted">Keine Tagesordnung eingetragen.</p>
+  <p class="empty">Keine Tagesordnung eingetragen.</p>
 {/if}
 
 <style>

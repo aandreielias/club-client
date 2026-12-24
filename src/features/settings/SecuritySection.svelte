@@ -1,5 +1,5 @@
 <script lang="ts">
-  import InfoTip from '../../ui/InfoTip.svelte';
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { settings } from '../../settings';
   import { auth, bus } from '../../lib/container';
   import { TOAST } from '../../channels';
@@ -38,7 +38,7 @@
 <div class="stack">
   <form class="panel stack" onsubmit={changePassword} novalidate aria-label="Passwort">
     <header>
-      <h2>Passwort&nbsp;<InfoTip text="Gilt für die Anmeldung in App und Website." /></h2>
+      <SectionHeading title="Passwort" hint="Gilt für die Anmeldung in App und Website." />
     </header>
     <!-- Lets password managers pair the fields with the account. -->
     <input class="visually-hidden" type="email" autocomplete="username" value={auth.session?.email ?? ''} readonly tabindex="-1" aria-hidden="true" />

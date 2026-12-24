@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { backStack, bus, commands, session } from '../../lib/container';
   import { useCommands } from '../../lib/keyboard/useCommands.svelte';
   import { useRecordActions } from '../../lib/actions/useRecordActions.svelte';
@@ -113,7 +114,7 @@
         {#if type.needsReason}<dt>Dringlichkeit</dt>
           <dd>Die Einladung nennt den Grund.</dd>{/if}
       </dl>
-      <h2>Ablauf rund um jede Sitzung</h2>
+      <SectionHeading title="Ablauf rund um jede Sitzung" />
       {#if type.steps.length}
         <ul class="rows steps">
           {#each type.steps as step (step.id)}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import InfoTip from '../../ui/InfoTip.svelte';
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { bus } from '../../lib/container';
   import { removeRecord, restoreRecord } from '../../lib/detail/removeRecord';
   import { Action } from '../../lib/state/Action.svelte';
@@ -28,11 +28,10 @@
 </script>
 
 <div class="stack">
-  <h2>
-    Status&nbsp;<InfoTip
-      text="Die Spalten der Aufgaben-Tafel. Jeder Status gehört zu einer Phase (Offen, In Arbeit, Erledigt); jede Phase behält mindestens einen aktiven Status."
-    />
-  </h2>
+  <SectionHeading
+    title="Status"
+    hint="Die Spalten der Aufgaben-Tafel. Jeder Status gehört zu einer Phase (Offen, In Arbeit, Erledigt); jede Phase behält mindestens einen aktiven Status."
+  />
   <SettingsList
     rows={stageRows}
     kind="task-stage"
@@ -45,7 +44,7 @@
     onretry={reload}
     emptyText="Noch keine Status."
   />
-  <h2>Labels&nbsp;<InfoTip text="Schlagwörter zum Filtern von Aufgaben. Verwendete werden archiviert statt gelöscht." /></h2>
+  <SectionHeading title="Labels" hint="Schlagwörter zum Filtern von Aufgaben. Verwendete werden archiviert statt gelöscht." />
   <SettingsList
     rows={labelRows}
     kind="task-label"
@@ -59,9 +58,3 @@
     emptyText="Noch keine Labels."
   />
 </div>
-
-<style>
-  h2 {
-    margin: 0;
-  }
-</style>

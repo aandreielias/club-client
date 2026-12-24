@@ -15,7 +15,7 @@
 
   async function resetAll() {
     const ok = await bus.request(CONFIRM, {
-      title: 'Alle Tastenkürzel zurücksetzen',
+      title: 'Alle Tastenkürzel zurücksetzen?',
       message: 'Alle eigenen Änderungen gehen verloren; es gelten wieder die Standardtasten.',
       confirmLabel: 'Zurücksetzen',
       danger: true,

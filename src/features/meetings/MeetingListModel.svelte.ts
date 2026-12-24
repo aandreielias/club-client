@@ -1,4 +1,4 @@
-import { ListModel } from '../../lib/list/ListModel.svelte';
+import { ListModel, timeFilter } from '../../lib/list/ListModel.svelte';
 import type { LocalStore } from '../../lib/storage/LocalStore';
 import type { Formatter } from '../../lib/time/Formatter';
 import type { MeetingsApi } from './MeetingsApi';
@@ -24,18 +24,7 @@ export class MeetingListModel extends ListModel<MeetingSummary> {
           { key: 'status', label: 'Status', value: (m) => STATUS_LABELS[m.status], width: '9rem' },
         ],
         filters: [
-          {
-            key: 'when',
-            label: 'Zeitraum',
-            kind: 'select',
-            allLabel: 'Alle',
-            initial: 'upcoming',
-            options: () => [
-              { value: 'upcoming', label: 'Bevorstehend' },
-              { value: 'past', label: 'Vergangen' },
-            ],
-            test: (m, v) => isUpcoming(m, now()) === (v === 'upcoming'),
-          },
+          timeFilter((m) => isUpcoming(m, now())),
           {
             key: 'kind',
             label: 'Art',

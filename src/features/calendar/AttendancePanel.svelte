@@ -49,14 +49,9 @@
   ]);
 </script>
 
-<dl class="summary">
-  {#each summary as item (item.label)}
-    <div style:--hue="var(--color-tag-{item.hue}-text)">
-      <dt>{item.label}</dt>
-      <dd>{item.count}</dd>
-    </div>
-  {/each}
-</dl>
+<div class="row">
+  {#each summary as item (item.label)}<Tag tone={item.hue}>{item.count} {item.label}</Tag>{/each}
+</div>
 
 {#if runs && !started && (appointment.teamId || appointmentTypes.get(appointment.type)?.expectAnswers === 'CLUB') && attendance.open > 0}
   <div class="row">
@@ -104,22 +99,5 @@
   .marks {
     display: inline-flex;
     gap: var(--space-xs);
-  }
-  .summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xl);
-    margin: 0 0 var(--space-md);
-  }
-  .summary dt {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
-  }
-  .summary dd {
-    margin: 0;
-    color: var(--hue);
-    font-size: var(--font-size-section);
-    font-weight: var(--font-weight-bold);
-    font-variant-numeric: tabular-nums;
   }
 </style>

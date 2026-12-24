@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ComponentProps } from 'svelte';
   import { bus, windows } from '../../lib/container';
   import { WINDOW_OPEN } from '../../channels';
   import { recordMenu } from '../../ui/contextMenu';
@@ -17,15 +18,15 @@
     emptyAction,
     toolbar = true,
     limit,
-    check,
+    bulk,
   }: {
     list: TaskListModel;
     emptyText: string;
     emptyAction?: EmptyAction | null;
     toolbar?: boolean;
     limit?: number;
-    /** Choosing rows for a bulk action (task list page). */
-    check?: { checked: (task: Task) => boolean; toggle: (task: Task) => void; label: (task: Task) => string };
+    /** Acting on several tasks at once (task list page). */
+    bulk?: ComponentProps<typeof DataTable<Task>>['bulk'];
   } = $props();
 </script>
 
@@ -35,9 +36,9 @@
   {limit}
   rowKey={(t) => t.id}
   record={(t) => ({ kind: 'task', id: t.id, title: t.title })}
-  onopen={check ? undefined : (t) => bus.publish(WINDOW_OPEN, { kind: 'task', id: t.id })}
+  onopen={(t) => bus.publish(WINDOW_OPEN, { kind: 'task', id: t.id })}
   menu={(t) => recordMenu('task', t.id)}
-  {check}
+  {bulk}
   selected={windows.current?.kind === 'task' ? windows.current.id : null}
   {emptyText}
   {emptyAction}

@@ -31,7 +31,7 @@ export const appointmentActions: RecordActionProvider<Appointment> = {
           confirmed(
             bus,
             {
-              title: 'Termin löschen',
+              title: 'Termin löschen?',
               message: `„${a.title}“ wird endgültig gelöscht. Das geht nur, solange niemand geantwortet hat; sonst bitte absagen.`,
               confirmLabel: 'Löschen',
               danger: true,

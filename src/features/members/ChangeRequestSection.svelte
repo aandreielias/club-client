@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { bus, session } from '../../lib/container';
   import { TOAST } from '../../channels';
   import AsyncView from '../../ui/AsyncView.svelte';
@@ -27,7 +28,7 @@
   }
 </script>
 
-<h2>Anfrage</h2>
+<SectionHeading title="Anfrage" />
 <AsyncView resource={model.request}>
   {#snippet children(request)}
     <dl class="props">

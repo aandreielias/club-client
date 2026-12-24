@@ -25,6 +25,7 @@ import Download from '@lucide/svelte/icons/download';
 import ExternalLink from '@lucide/svelte/icons/external-link';
 import FileText from '@lucide/svelte/icons/file-text';
 import Folder from '@lucide/svelte/icons/folder';
+import Funnel from '@lucide/svelte/icons/funnel';
 import FolderInput from '@lucide/svelte/icons/folder-input';
 import House from '@lucide/svelte/icons/house';
 import Inbox from '@lucide/svelte/icons/inbox';
@@ -97,6 +98,7 @@ export const ICONS = {
   club: Landmark,
   orgChart: Network,
   archive: Archive,
+  filter: Funnel,
   tasks: ListChecks,
   files: Folder,
   move: FolderInput,

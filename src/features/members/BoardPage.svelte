@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   /** Board size warnings (too few people, an even number): shown in red. */
   const SIZE_WARNINGS = ['board.too-small', 'board.even'];
   import { bus, permissions, session } from '../../lib/container';
@@ -26,7 +27,7 @@
 
   async function end(o: Office) {
     const ok = await bus.request(CONFIRM, {
-      title: 'Funktion beenden',
+      title: 'Funktion beenden?',
       message: `${o.name} ist ab heute nicht mehr ${boardSettings.label(o.office)}.${boardSettings.isBoard(o.office) ? ' Die Vorstandsrolle endet mit der letzten Funktion im Vorstand.' : ''}`,
       confirmLabel: 'Beenden',
       danger: true,
@@ -76,12 +77,12 @@
             </li>{/each}
         </ul>
       {/if}
-      <h2>Vorstandsfunktionen</h2>
+      <SectionHeading title="Vorstandsfunktionen" />
       {@render list(
         board.offices.filter((o) => boardSettings.isBoard(o.office)),
         'Noch keine Funktionen eingetragen.',
       )}
-      <h2>Weitere Funktionen</h2>
+      <SectionHeading title="Weitere Funktionen" />
       {@render list(
         board.offices.filter((o) => !boardSettings.isBoard(o.office)),
         'Noch keine Rechnungsprüfer:innen oder weiteren Funktionen eingetragen.',

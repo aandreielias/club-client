@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { Resource } from '../../lib/state/Resource.svelte';
   import { bus } from '../../lib/container';
   import { useBus } from '../../lib/bus/useBus.svelte';
@@ -51,14 +52,14 @@
 {#if family.value === undefined && !family.error}
   <span class="skeleton slot" aria-busy="true" aria-label="Laden"></span>
 {:else if family.value && parent && !family.value.guardians.length && !family.value.wards.length}
-  <h2>Familie</h2>
+  <SectionHeading title="Familie" />
   <p class="muted small">
     {self ? 'Mit dir ist' : `Mit ${firstName} ist`} noch kein Kind verknüpft. Admin oder Vorstand ordnen Erziehungsberechtigte im Profil des Kindes zu;
     erst dann {self ? 'siehst du' : 'sieht'} Termine und Aufgaben des Kindes und {self ? 'kannst' : 'kann'} für es antworten.
   </p>
 {:else if family.value && (family.value.guardians.length || family.value.wards.length)}
   {@const { guardians, wards } = family.value}
-  <h2>Familie</h2>
+  <SectionHeading title="Familie" />
   <dl class="props">
     {#if guardians.length}
       <dt>Erziehungsberechtigte</dt>

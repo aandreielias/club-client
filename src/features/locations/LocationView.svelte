@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { backStack, bus, commands, session } from '../../lib/container';
   import { useCommands } from '../../lib/keyboard/useCommands.svelte';
   import { useRecordActions } from '../../lib/actions/useRecordActions.svelte';
@@ -85,7 +86,7 @@
           {#if value.lat !== null && value.lng !== null}<LocationMap lat={value.lat} lng={value.lng} name={value.name} />{/if}
         </div>
 
-        <h2>Nächste Termine hier</h2>
+        <SectionHeading title="Nächste Termine hier" />
         <AsyncView resource={upcoming}>
           {#snippet children(list)}
             {#if list.length}

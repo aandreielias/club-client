@@ -109,7 +109,7 @@
   const doneSubtasks = (t: Task) => t.subtasks.filter((s) => s.status === 'DONE').length;
 </script>
 
-<ListToolbar model={list}>
+<ListToolbar model={list} sort>
   {#snippet actions()}
     <Select inline aria-label="Gruppieren" bind:value={() => grouping, (g) => pane.updateQuery({ group: g || null }, true)} options={GROUPINGS} />
   {/snippet}

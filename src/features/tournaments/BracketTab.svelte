@@ -21,6 +21,18 @@
     model.teamName(teamId) ?? (m.round === 1 && other ? 'Freilos' : 'offen');
 </script>
 
+{#snippet match(m: TournamentMatch, winner: string | null)}
+  {#each [[m.homeId, m.awayId, m.homeScore], [m.awayId, m.homeId, m.awayScore]] as [team, other, score], side (side)}
+    <span class="line" class:winner={!!winner && winner === team} class:open={!team}>
+      <span class="name">{teamLabel(m, team as string | null, other as string | null)}</span>
+      <span class="score">{score ?? ''}</span>
+    </span>
+  {/each}
+  {#if m.sets.length || m.field || m.wave}
+    <span class="meta">{[m.sets.map((s) => `${s.home}:${s.away}`).join(' · '), matchPlace(m)].filter(Boolean).join(' – ')}</span>
+  {/if}
+{/snippet}
+
 {#if !ko.length}
   <Empty text={tournament.status === 'GROUPS' ? 'Die KO-Runde startet, wenn alle Gruppenspiele gespielt sind.' : 'Noch keine KO-Runde.'} />
 {:else}
@@ -32,24 +44,19 @@
           {#each inRound(round) as m, i (m.id)}
             {@const winner = TournamentModel.winner(m)}
             <div class="slot" class:upper={i % 2 === 0}>
-              <button
-                type="button"
-                class="match"
-                class:played={m.homeScore !== null}
-                disabled={!editable(m)}
-                onclick={() => (editing = m)}
-                {@attach tooltip(editable(m) ? 'Ergebnis eintragen' : null)}
-              >
-                {#each [[m.homeId, m.awayId, m.homeScore], [m.awayId, m.homeId, m.awayScore]] as [team, other, score], side (side)}
-                  <span class="line" class:winner={!!winner && winner === team} class:open={!team}>
-                    <span class="name">{teamLabel(m, team as string | null, other as string | null)}</span>
-                    <span class="score">{score ?? ''}</span>
-                  </span>
-                {/each}
-                {#if m.sets.length || m.field || m.wave}
-                  <span class="meta">{[m.sets.map((s) => `${s.home}:${s.away}`).join(' · '), matchPlace(m)].filter(Boolean).join(' – ')}</span>
-                {/if}
-              </button>
+              {#if editable(m)}
+                <button
+                  type="button"
+                  class="match"
+                  class:played={m.homeScore !== null}
+                  onclick={() => (editing = m)}
+                  {@attach tooltip('Ergebnis eintragen')}
+                >
+                  {@render match(m, winner)}
+                </button>
+              {:else}
+                <div class="match" class:played={m.homeScore !== null}>{@render match(m, winner)}</div>
+              {/if}
             </div>
           {/each}
         </div>
@@ -150,10 +157,10 @@
       border-color var(--motion-fast) var(--motion-easing),
       box-shadow var(--motion-fast) var(--motion-easing);
   }
-  .match:not(:disabled) {
+  button.match {
     cursor: pointer;
   }
-  .match:not(:disabled):hover {
+  button.match:hover {
     border-color: var(--color-accent);
     box-shadow: var(--color-ring);
   }

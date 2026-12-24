@@ -1,15 +1,16 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { background } from '../../lib/state/background';
   import { backStack, bus, commands, directory, linksApi, permissions, session } from '../../lib/container';
   import { DetailController, EditSession } from '../../lib/detail/DetailController.svelte';
   import { useCommands } from '../../lib/keyboard/useCommands.svelte';
   import { useRecordActions } from '../../lib/actions/useRecordActions.svelte';
   import { taskActions } from './actions';
+  import RecordActionButtons from '../../ui/RecordActionButtons.svelte';
   import { LinksModel } from '../../lib/links/LinksModel.svelte';
   import type { WindowHandle } from '../../lib/window/WindowService.svelte';
   import ActivitySection from '../../ui/ActivitySection.svelte';
   import AsyncView from '../../ui/AsyncView.svelte';
-  import Button from '../../ui/Button.svelte';
   import ChoiceGroup from '../../ui/ChoiceGroup.svelte';
   import Detail from '../../ui/Detail.svelte';
   import LinksSection from '../../ui/LinksSection.svelte';
@@ -86,10 +87,7 @@
   {#snippet children(task)}
     <Detail title={edit.form ? 'Aufgabe bearbeiten' : task.title}>
       {#snippet actions()}
-        {#if !edit.form && policy.canManage(task)}
-          <Button icon="edit" onclick={() => edit.edit(TaskForm.edit(session.clock, task))}>Bearbeiten</Button>
-          <Button variant="danger" icon="delete" onclick={() => act.run('record.delete')}>Löschen</Button>
-        {/if}
+        <RecordActionButtons actions={act} except={['task.done']} />
       {/snippet}
       {#snippet meta()}
         <!-- Members who work on the task change the status in the slider below; others only read it. -->
@@ -181,12 +179,12 @@
 
         {#if task.checklist.length}
           {@const progress = TaskDetailModel.progress(task)}
-          <h2>Checkliste <span class="muted count">{progress.done}/{progress.total}</span></h2>
+          <SectionHeading title="Checkliste">{#snippet note()}{progress.done}/{progress.total}{/snippet}</SectionHeading>
           <Checklist {task} {detail} editable={policy.canWork(task)} />
           <ErrorNote error={detail.checkAction.error} />
         {/if}
 
-        <h2>Kommentare</h2>
+        <SectionHeading title="Kommentare" />
         <Comments {task} {detail} />
         <ActivitySection
           kind="TASK"
@@ -221,9 +219,6 @@
   }
   .editing {
     display: contents;
-  }
-  .count {
-    font-weight: normal;
   }
   .tags {
     display: flex;

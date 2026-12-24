@@ -148,7 +148,7 @@
             </span>
           </li>
         {:else}
-          <li class="muted">Keine Beiträge in dieser Auswahl.</li>
+          <li class="empty">Keine Beiträge in dieser Auswahl.</li>
         {/each}
       </ul>
     {:else if charges.value}

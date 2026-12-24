@@ -1,4 +1,4 @@
-import { ListModel } from '../../lib/list/ListModel.svelte';
+import { ListModel, timeFilter } from '../../lib/list/ListModel.svelte';
 import type { LocalStore } from '../../lib/storage/LocalStore';
 import type { Formatter } from '../../lib/time/Formatter';
 import { STATUS_LABELS, type TournamentSummary } from './model';
@@ -28,20 +28,7 @@ export class TournamentListModel extends ListModel<TournamentSummary> {
           { key: 'teams', label: 'Teams', value: (t) => t.teams, width: '6rem', align: 'end', hideOnCompact: true },
           { key: 'status', label: 'Status', value: (t) => STATUS_LABELS[t.status], width: '9rem' },
         ],
-        filters: [
-          {
-            key: 'when',
-            label: 'Zeitraum',
-            kind: 'select',
-            allLabel: 'Alle',
-            initial: 'upcoming',
-            options: () => [
-              { value: 'upcoming', label: 'Bevorstehend' },
-              { value: 'past', label: 'Vergangen' },
-            ],
-            test: (t, v) => t.endsOn >= today() === (v === 'upcoming'),
-          },
-        ],
+        filters: [timeFilter((t) => t.endsOn >= today())],
       },
       store,
     );

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import InfoTip from '../../ui/InfoTip.svelte';
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { settings } from '../../settings';
   import { bus, session } from '../../lib/container';
   import { TOAST, WINDOW_OPEN } from '../../channels';
@@ -88,7 +88,7 @@
   <HeldItemsSection memberId={member.id} title="Bei mir" note="Vor Terminen, die diese Sachen brauchen, bekommst du eine Erinnerung." />
   <MyFeesSection history />
 
-  <h2>Telefon</h2>
+  <SectionHeading title="Telefon" />
   <form class="stack narrow" onsubmit={submitPhone}>
     <Field label="Telefonnummer">
       <input type="tel" bind:value={phone} maxlength={settings.profile.phoneMaxLength} autocomplete="tel" />
@@ -97,7 +97,7 @@
     <div><Button type="submit" variant="primary" busy={savePhone.busy}>Speichern</Button></div>
   </form>
 
-  <h2>Meine Daten&nbsp;<InfoTip text="Alles, was der Verein in der App über dich speichert, als Datei (JSON)." /></h2>
+  <SectionHeading title="Meine Daten" hint="Alles, was der Verein in der App über dich speichert, als Datei (JSON)." />
   <div class="row">
     <Button busy={exporting.busy} onclick={() => exportData(undefined, member.firstName)}>Daten herunterladen</Button>
     {#each session.me?.wardIds ?? [] as wardId (wardId)}

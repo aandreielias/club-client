@@ -31,7 +31,7 @@ export const meetingActions: RecordActionProvider<Meeting> = {
                     confirmed(
                       bus,
                       {
-                        title: 'Einladung verschicken',
+                        title: 'Einladung verschicken?',
                         message: `Die Einladung mit Tagesordnung geht per E-Mail und App an ${who}. Danach steht der Termin fest.`,
                         confirmLabel: 'Einladen',
                       },
@@ -63,7 +63,7 @@ export const meetingActions: RecordActionProvider<Meeting> = {
               confirmed(
                 bus,
                 {
-                  title: 'Sitzung absagen',
+                  title: 'Sitzung absagen?',
                   message: 'Alle Eingeladenen erfahren, dass die Sitzung nicht stattfindet. Das lässt sich nicht rückgängig machen.',
                   confirmLabel: 'Absagen',
                   danger: true,
@@ -109,7 +109,7 @@ export const resolutionActions: RecordActionProvider<Resolution> = {
             confirmed(
               bus,
               {
-                title: 'Abstimmung schließen',
+                title: 'Abstimmung schließen?',
                 message: `${r.ballots} von ${r.meetingId ? r.presentVoters : r.voters} haben abgestimmt.`,
                 confirmLabel: 'Schließen',
               },

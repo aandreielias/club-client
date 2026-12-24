@@ -1,5 +1,5 @@
 <script lang="ts">
-  import InfoTip from '../../ui/InfoTip.svelte';
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { bus } from '../../lib/container';
   import { removeRecord, restoreRecord } from '../../lib/detail/removeRecord';
   import { Action } from '../../lib/state/Action.svelte';
@@ -57,7 +57,7 @@
 
 <div class="stack">
   <section class="stack">
-    <h2>Mitgliedsarten&nbsp;<InfoTip text="Wer in der Mitgliederversammlung abstimmt und in eine Funktion gewählt werden kann." /></h2>
+    <SectionHeading title="Mitgliedsarten" hint="Wer in der Mitgliederversammlung abstimmt und in eine Funktion gewählt werden kann." />
     <SettingsList
       {rows}
       kind="membership-kind"

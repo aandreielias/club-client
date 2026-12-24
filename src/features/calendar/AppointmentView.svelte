@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { background } from '../../lib/state/background';
   import { backStack, bus, commands, directory, linksApi, session } from '../../lib/container';
   import { DetailController, EditSession } from '../../lib/detail/DetailController.svelte';
@@ -220,7 +221,7 @@
         {#if appointmentTypes.get(appointment.type)?.expectAnswers === 'NONE'}
           <!-- server: attendance.answers-off — no answers for this type -->
         {:else}
-          <h2>{respondents.length > 1 || respondents[0]?.name !== 'Ich' ? 'Antwort' : 'Meine Antwort'}</h2>
+          <SectionHeading title={respondents.length > 1 || respondents[0]?.name !== 'Ich' ? 'Antwort' : 'Meine Antwort'} />
           {#if policy.canRespond(appointment, new Date(), deadlineHours(appointment))}
             <AsyncView resource={detail.attendance}>
               {#snippet children()}
@@ -240,7 +241,7 @@
           {/if}
         {/if}
 
-        <h2>Teilnahme</h2>
+        <SectionHeading title="Teilnahme" />
         <AsyncView resource={detail.attendance}>
           {#snippet children(attendance)}
             <AttendancePanel {attendance} {detail} {appointment} />
@@ -248,7 +249,7 @@
         </AsyncView>
 
         {#if policy.hasRides(appointment)}
-          <h2>Fahrgemeinschaft</h2>
+          <SectionHeading title="Fahrgemeinschaft" />
           <RidesPanel appointmentId={appointment.id} open={!policy.isPast(appointment)} />
         {/if}
 

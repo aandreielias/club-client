@@ -43,7 +43,12 @@ export const teamActions: RecordActionProvider<Team> = {
             run: async () => {
               const ok = await confirmed(
                 bus,
-                { title: 'Team löschen', message: `„${t.name}“ wird gelöscht, die Mitgliedschaften mit ihm.`, confirmLabel: 'Löschen', danger: true },
+                {
+                  title: 'Team löschen?',
+                  message: `„${t.name}“ wird gelöscht, die Mitgliedschaften mit ihm.`,
+                  confirmLabel: 'Löschen',
+                  danger: true,
+                },
                 () => teamsApi.delete(t.id),
                 'Team gelöscht.',
               );

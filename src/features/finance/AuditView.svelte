@@ -61,7 +61,7 @@
 
   async function submit() {
     const confirmed = await bus.request(CONFIRM, {
-      title: 'Kassenprüfung bestätigen',
+      title: 'Kassenprüfung bestätigen?',
       message: `Alle Buchungen bis ${session.format.date(checkedUntil)} gelten dann als geprüft und lassen sich nur mehr per Storno korrigieren.`,
       confirmLabel: 'Bestätigen',
     });

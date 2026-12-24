@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { backStack, bus, commands, session } from '../../lib/container';
   import { useCommands } from '../../lib/keyboard/useCommands.svelte';
   import { useRecordActions } from '../../lib/actions/useRecordActions.svelte';
@@ -158,7 +159,7 @@
           <dd>{t.teams.length}</dd>
         </dl>
         {#if upcoming(t).length}
-          <h2>Nächste Spiele</h2>
+          <SectionHeading title="Nächste Spiele" />
           <ul class="rows next">
             {#each upcoming(t) as m (m.id)}
               <li>

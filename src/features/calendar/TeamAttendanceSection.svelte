@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { settings } from '../../settings';
   import { bus, permissions, session, store } from '../../lib/container';
   import { TOAST } from '../../channels';
@@ -57,7 +58,7 @@
 
 {#if permissions.canManage(teamId)}
   <section class="stack">
-    <h2>Anwesenheit</h2>
+    <SectionHeading title="Anwesenheit" />
     <div class="row filters">
       <Field label="Von"><DateInput bind:value={from} max={to} /></Field>
       <Field label="Bis"><DateInput bind:value={to} min={from} /></Field>

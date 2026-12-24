@@ -29,24 +29,16 @@
   directory.loadRosters();
   useBus(bus, TASK_CHANGED, () => void list.load());
   // Several tasks at once: done, reopened or deleted; each only where the member may (the server checks every one).
-  let selecting = $state(false);
-  let chosen = $state<ReadonlySet<string>>(new Set());
   let bulkBusy = $state(false);
-  const picked = $derived((list.data.value ?? []).filter((t) => chosen.has(t.id)));
 
-  function toggle(task: Task) {
-    const next = new Set(chosen);
-    if (!next.delete(task.id)) next.add(task.id);
-    chosen = next;
-  }
-
-  function stopSelecting() {
-    selecting = false;
-    chosen = new Set();
-  }
-
-  async function bulk(label: string, run: (task: Task) => Promise<unknown>, allowed: (task: Task) => boolean) {
-    const targets = picked.filter(allowed);
+  async function bulk(
+    rows: readonly Task[],
+    clear: () => void,
+    label: string,
+    run: (task: Task) => Promise<unknown>,
+    allowed: (task: Task) => boolean,
+  ) {
+    const targets = rows.filter(allowed);
     bulkBusy = true;
     let done = 0;
     for (const task of targets) {
@@ -60,18 +52,18 @@
     }
     bulkBusy = false;
     bus.publish(TOAST, {
-      text: `${done} ${done === 1 ? 'Aufgabe' : 'Aufgaben'} ${label}.${targets.length < picked.length ? ' Andere durftest du nicht ändern.' : ''}`,
+      text: `${done} ${done === 1 ? 'Aufgabe' : 'Aufgaben'} ${label}.${targets.length < rows.length ? ' Andere durftest du nicht ändern.' : ''}`,
     });
-    stopSelecting();
+    clear();
     void list.load();
   }
 
   // Reassigning: to one person who may get every picked task (the team's roster when they share a team, else everyone).
-  let assigning = $state(false);
   let assignee = $state('');
   let people = $state<readonly { memberId: string; name: string }[]>([]);
-  async function openAssign() {
-    const teams = new Set(picked.map((t) => t.teamId));
+  let assigning = $state<{ rows: readonly Task[]; clear: () => void } | null>(null);
+  async function openAssign(rows: readonly Task[], clear: () => void) {
+    const teams = new Set(rows.map((t) => t.teamId));
     const team = teams.size === 1 ? [...teams][0] : null;
     try {
       await directory.loadRosters();
@@ -80,28 +72,34 @@
       return bus.publish(APP_ERROR, error);
     }
     assignee = '';
-    assigning = true;
+    assigning = { rows, clear };
   }
 
   async function bulkAssign() {
     const to = assignee;
-    assigning = false;
+    const target = assigning;
+    assigning = null;
+    if (!target) return;
     await bulk(
+      target.rows,
+      target.clear,
       `${directory.nameOf(to)} zugewiesen`,
       (t) => tasksApi.update(t.id, { assignees: [to] }),
       (t) => taskPolicy.canManage(t),
     );
   }
 
-  async function bulkDelete() {
+  async function bulkDelete(rows: readonly Task[], clear: () => void) {
     const ok = await bus.request(CONFIRM, {
-      title: 'Aufgaben löschen',
-      message: `${picked.length} ausgewählte Aufgaben endgültig löschen?`,
+      title: `${rows.length} Aufgaben löschen?`,
+      message: 'Die ausgewählten Aufgaben werden endgültig gelöscht.',
       confirmLabel: 'Löschen',
       danger: true,
     });
     if (ok)
       await bulk(
+        rows,
+        clear,
         'gelöscht',
         (t) => tasksApi.delete(t.id),
         (t) => taskPolicy.canManage(t),
@@ -113,45 +111,42 @@
   });
 </script>
 
+{#snippet bulkActions(rows: readonly Task[], clear: () => void)}
+  <Button
+    busy={bulkBusy}
+    onclick={() =>
+      bulk(
+        rows,
+        clear,
+        'erledigt',
+        (t) => tasksApi.setStatus(t.id, 'DONE'),
+        (t) => taskPolicy.canWork(t) && t.status !== 'DONE',
+      )}>Erledigt</Button
+  >
+  <Button
+    busy={bulkBusy}
+    onclick={() =>
+      bulk(
+        rows,
+        clear,
+        'wieder geöffnet',
+        (t) => tasksApi.setStatus(t.id, 'OPEN'),
+        (t) => taskPolicy.canWork(t) && t.status === 'DONE',
+      )}>Wieder öffnen</Button
+  >
+  <Button busy={bulkBusy} onclick={() => openAssign(rows, clear)}>Zuweisen</Button>
+  <Button variant="danger" icon="delete" busy={bulkBusy} onclick={() => bulkDelete(rows, clear)}>Löschen</Button>
+{/snippet}
+
 <Page title="Aufgaben">
   {#snippet actions()}
-    {#if !selecting}
-      <ChoiceGroup
-        name="tasks-view"
-        label="Ansicht"
-        options={VIEWS}
-        bind:value={() => view, (v) => pane.updateQuery({ view: v === 'board' ? 'board' : null }, true)}
-      />
-    {/if}
-    {#if selecting}
-      <span class="muted">{chosen.size} ausgewählt</span>
-      <Button
-        busy={bulkBusy}
-        disabled={!chosen.size}
-        onclick={() =>
-          bulk(
-            'erledigt',
-            (t) => tasksApi.setStatus(t.id, 'DONE'),
-            (t) => taskPolicy.canWork(t) && t.status !== 'DONE',
-          )}>Erledigt</Button
-      >
-      <Button
-        busy={bulkBusy}
-        disabled={!chosen.size}
-        onclick={() =>
-          bulk(
-            'wieder geöffnet',
-            (t) => tasksApi.setStatus(t.id, 'OPEN'),
-            (t) => taskPolicy.canWork(t) && t.status === 'DONE',
-          )}>Wieder öffnen</Button
-      >
-      <Button busy={bulkBusy} disabled={!chosen.size} onclick={openAssign}>Zuweisen</Button>
-      <Button variant="danger" icon="delete" busy={bulkBusy} disabled={!chosen.size} onclick={bulkDelete}>Auswahl löschen</Button>
-      <Button variant="ghost" onclick={stopSelecting}>Fertig</Button>
-    {:else if view === 'list'}
-      <Button onclick={() => (selecting = true)}>Auswählen</Button>
-    {/if}
-    {#if taskPolicy.canCreate() && !selecting}
+    <ChoiceGroup
+      name="tasks-view"
+      label="Ansicht"
+      options={VIEWS}
+      bind:value={() => view, (v) => pane.updateQuery({ view: v === 'board' ? 'board' : null }, true)}
+    />
+    {#if taskPolicy.canCreate()}
       <Button variant="primary" icon="add" onclick={() => bus.publish(WINDOW_OPEN, { kind: 'task-new', id: list.filters.team || '-' })}
         >Neue Aufgabe</Button
       >
@@ -163,7 +158,7 @@
   {:else}
     <TaskTable
       {list}
-      check={selecting ? { checked: (t) => chosen.has(t.id), toggle, label: (t) => `${t.title} auswählen` } : undefined}
+      bulk={{ label: (t) => `${t.title} auswählen`, actions: bulkActions }}
       emptyText={list.filters.mine ? 'Dir ist keine offene Aufgabe zugewiesen.' : 'Keine Aufgaben.'}
       emptyAction={taskPolicy.canCreate()
         ? { label: 'Neue Aufgabe', icon: 'add', run: () => bus.publish(WINDOW_OPEN, { kind: 'task-new', id: list.filters.team || '-' }) }
@@ -173,15 +168,15 @@
   {/if}
 </Page>
 
-<Dialog open={assigning} title="Aufgaben zuweisen" onclose={() => (assigning = false)}>
+<Dialog open={!!assigning} title="Aufgaben zuweisen" onclose={() => (assigning = null)}>
   <div class="stack">
-    <p>Die {picked.length} ausgewählten Aufgaben bekommt künftig nur noch diese Person.</p>
+    <p>Die {assigning?.rows.length} ausgewählten Aufgaben bekommt künftig nur noch diese Person.</p>
     <Field label="An">
       <Select bind:value={assignee} placeholder="Bitte wählen" options={people.map((p) => ({ value: p.memberId, label: p.name }))} />
     </Field>
     <div class="row">
       <Button variant="primary" disabled={!assignee} onclick={bulkAssign}>Zuweisen</Button>
-      <Button variant="ghost" onclick={() => (assigning = false)}>Abbrechen</Button>
+      <Button variant="ghost" onclick={() => (assigning = null)}>Abbrechen</Button>
     </div>
   </div>
 </Dialog>

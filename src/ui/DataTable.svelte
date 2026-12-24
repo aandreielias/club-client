@@ -7,6 +7,7 @@
   import { ListCursors, type ListColumn, type ListModel } from '../lib/list/ListModel.svelte';
   import type { MenuSource } from '../lib/overlay/ContextMenuService.svelte';
   import AsyncView from './AsyncView.svelte';
+  import Button from './Button.svelte';
   import Empty, { type EmptyAction } from './Empty.svelte';
   import { RowDragging, type RowDrag } from './rowDrag';
   import { RecordDrag, type RecordRef } from '../lib/records/RecordDrag';
@@ -35,6 +36,7 @@
     emptyAction,
     drag,
     record,
+    bulk,
   }: {
     model: ListModel<T>;
     rowKey: (item: T) => string;
@@ -64,7 +66,31 @@
     drag?: RowDrag<T>;
     /** The record a row stands for, so it can be dragged onto anything that links records (a message, Benötigt). */
     record?: (item: T) => RecordRef | null;
+    /**
+     * Acting on several rows at once: a checkbox per row (shown on hover or once one is picked); while rows are
+     * picked, a bar with their count and `actions` (given the picked rows and a function that clears the choice)
+     * takes the toolbar's place.
+     */
+    bulk?: { label: (item: T) => string; can?: (item: T) => boolean; actions: Snippet<[readonly T[], () => void]> };
   } = $props();
+
+  let chosen = $state<ReadonlySet<string>>(new Set());
+  const picked = $derived(bulk ? model.rows.filter((item) => chosen.has(rowKey(item)) && bulk.can?.(item) !== false) : []);
+  const clear = () => (chosen = new Set());
+  const box = $derived(
+    check ??
+      (bulk && {
+        checked: (item: T) => chosen.has(rowKey(item)),
+        toggle: (item: T) => {
+          const next = new Set(chosen);
+          if (!next.delete(rowKey(item))) next.add(rowKey(item));
+          chosen = next;
+        },
+        disabled: (item: T) => bulk.can?.(item) === false,
+        hidden: (item: T) => bulk.can?.(item) === false,
+        label: bulk.label,
+      }),
+  );
 
   function dragStart(item: T, event: DragEvent) {
     if (drag) RowDragging.start(drag, item, event);
@@ -124,8 +150,17 @@
   }
 </script>
 
-<div class="list" bind:this={container}>
-  {#if toolbar}<ListToolbar {model} {actions} {leading} />{/if}
+<div class="list" class:picking={picked.length > 0} class:bulk-rows={!!bulk} bind:this={container}>
+  {#if bulk && picked.length}
+    <div class="bulk" role="toolbar" aria-label="Auswahl">
+      <span class="muted">{picked.length} ausgewählt</span>
+      {@render bulk.actions(picked, clear)}
+      <Button variant="ghost" onclick={() => (chosen = new Set(model.rows.filter((item) => bulk.can?.(item) !== false).map(rowKey)))}
+        >Alle auswählen</Button
+      >
+      <Button variant="ghost" onclick={clear}>Auswahl aufheben</Button>
+    </div>
+  {:else if toolbar}<ListToolbar {model} {actions} {leading} />{/if}
 
   <AsyncView resource={model.data}>
     {#snippet children()}
@@ -133,7 +168,7 @@
         <table aria-busy={model.data.loading}>
           <thead>
             <tr>
-              {#if check}<th class="check" scope="col"><span class="visually-hidden">Auswahl</span></th>{/if}
+              {#if box}<th class="check" scope="col"><span class="visually-hidden">Auswahl</span></th>{/if}
               {#each model.columns as column (column.key)}
                 <th
                   scope="col"
@@ -170,7 +205,7 @@
                 class:cursor={rowIndex === cursor}
                 in:motion.rise|global={{ delay: motion.stagger(rowIndex), distance: 4 }}
                 animate:flip={{ duration: motion.ms('base') }}
-                class:checked={!!check?.checked(item)}
+                class:checked={!!box?.checked(item)}
                 class:drop-target={dropKey === rowKey(item)}
                 class:movable={!!drag?.can(item)}
                 draggable={drag?.can(item) || record?.(item) ? 'true' : undefined}
@@ -178,18 +213,18 @@
                 ondragover={(e) => drag && RowDragging.over(drag, item, e) && (dropKey = rowKey(item))}
                 ondragleave={() => dropKey === rowKey(item) && (dropKey = null)}
                 ondrop={(e) => ((dropKey = null), drag && RowDragging.drop(drag, item, e))}
-                onclick={() => ((cursor = rowIndex), onopen ? onopen(item) : check && !check.disabled?.(item) && check.toggle(item))}
+                onclick={() => ((cursor = rowIndex), onopen ? onopen(item) : box && !box.disabled?.(item) && box.toggle(item))}
                 {@attach menu ? contextMenu(() => ((cursor = rowIndex), menu(item))) : undefined}
               >
-                {#if check}
+                {#if box}
                   <td class="check">
-                    {#if !check.hidden?.(item)}<input
+                    {#if !box.hidden?.(item)}<input
                         type="checkbox"
-                        checked={check.checked(item)}
-                        disabled={check.disabled?.(item)}
-                        aria-label={check.label(item)}
+                        checked={box.checked(item)}
+                        disabled={box.disabled?.(item)}
+                        aria-label={box.label(item)}
                         onclick={(e) => e.stopPropagation()}
-                        onchange={() => check.toggle(item)}
+                        onchange={() => box.toggle(item)}
                       />{/if}
                   </td>
                 {/if}
@@ -231,6 +266,13 @@
     display: grid;
     gap: var(--space-xs);
     min-width: 0;
+    container-type: inline-size;
+  }
+  /* Narrow tables (a window open beside them, a split pane) drop their optional columns instead of wrapping. */
+  @container (max-width: 40rem) {
+    .optional {
+      display: none;
+    }
   }
   table {
     width: 100%;
@@ -304,6 +346,19 @@
   td.check {
     width: 2.25rem;
     padding-right: 0;
+  }
+  .bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--layout-row-height);
+  }
+  /* Bulk checkboxes stay out of the way until a row is hovered, focused or one is picked. */
+  @media (hover: hover) {
+    .bulk-rows:not(.picking) tr:not(:hover, :focus-within) td.check input {
+      opacity: 0;
+    }
   }
   tr.checked td {
     background: var(--color-accent-soft);

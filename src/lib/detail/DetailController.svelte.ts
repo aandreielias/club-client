@@ -143,7 +143,7 @@ export class EditSession<F> {
   };
 
   static readonly DISCARD: ConfirmRequest = {
-    title: 'Änderungen verwerfen',
+    title: 'Änderungen verwerfen?',
     message: 'Deine Änderungen sind noch nicht gespeichert.',
     confirmLabel: 'Verwerfen',
     danger: true,

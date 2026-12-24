@@ -1,5 +1,5 @@
 <script lang="ts">
-  import InfoTip from '../../ui/InfoTip.svelte';
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { bus } from '../../lib/container';
   import { removeRecord, restoreRecord } from '../../lib/detail/removeRecord';
   import { Action } from '../../lib/state/Action.svelte';
@@ -27,7 +27,10 @@
 </script>
 
 <div class="stack">
-  <h2>Konten&nbsp;<InfoTip text="Wo das Geld des Vereins liegt, etwa Bankkonto und Kassa. Mit Buchungen werden sie archiviert statt gelöscht." /></h2>
+  <SectionHeading
+    title="Konten"
+    hint="Wo das Geld des Vereins liegt, etwa Bankkonto und Kassa. Mit Buchungen werden sie archiviert statt gelöscht."
+  />
   <SettingsList
     rows={accountRows}
     kind="finance-account"
@@ -40,7 +43,7 @@
     onretry={reload}
     emptyText="Noch keine Konten."
   />
-  <h2>Kategorien&nbsp;<InfoTip text="Wofür Geld ein- oder ausgeht. Die Art (Einnahme oder Ausgabe) gibt jeder Buchung ihr Vorzeichen." /></h2>
+  <SectionHeading title="Kategorien" hint="Wofür Geld ein- oder ausgeht. Die Art (Einnahme oder Ausgabe) gibt jeder Buchung ihr Vorzeichen." />
   <SettingsList
     rows={categoryRows}
     kind="finance-category"
@@ -54,9 +57,3 @@
     emptyText="Noch keine Kategorien."
   />
 </div>
-
-<style>
-  h2 {
-    margin: 0;
-  }
-</style>

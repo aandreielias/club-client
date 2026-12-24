@@ -1,5 +1,5 @@
 import type { TeamDirectory } from '../../lib/directory/TeamDirectory.svelte';
-import { ListModel } from '../../lib/list/ListModel.svelte';
+import { ListModel, timeFilter } from '../../lib/list/ListModel.svelte';
 import type { LocalStore } from '../../lib/storage/LocalStore';
 import type { Formatter } from '../../lib/time/Formatter';
 import { ZonedClock, type LocalDate } from '../../lib/time/ZonedClock';
@@ -10,14 +10,14 @@ import { appointmentTypes } from './services';
 /** The server answers at most 366 days per request (CalendarApi.list). */
 const WINDOW_DAYS = 365;
 
-/** The Events tab: every appointment the member sees, the coming year or (switch) the past one. */
+/** The Events tab: every appointment the member sees, the coming year or the past one. */
 export class EventListModel extends ListModel<Appointment> {
   constructor(api: CalendarApi, clock: ZonedClock, format: () => Formatter, directory: TeamDirectory, store: LocalStore | null) {
     super(
       {
         id: 'events',
-        load: ({ past }) => {
-          const { from, to } = EventListModel.range(clock.today(), past === '1');
+        load: ({ when }) => {
+          const { from, to } = EventListModel.range(clock.today(), when === 'past');
           return api.list(clock.startOfDay(from), clock.startOfDay(to), null);
         },
         defaultSort: { key: 'start', dir: 'asc' },
@@ -49,7 +49,7 @@ export class EventListModel extends ListModel<Appointment> {
               ),
             test: (a, team) => a.teamId === team,
           },
-          { key: 'past', label: 'Vergangene', kind: 'toggle' },
+          timeFilter(),
         ],
       },
       store,

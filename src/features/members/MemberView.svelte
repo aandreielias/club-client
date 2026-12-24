@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { HONORARY } from './MembersApi';
   import { backStack, bus, commands, session } from '../../lib/container';
   import { DetailController } from '../../lib/detail/DetailController.svelte';
@@ -132,12 +133,12 @@
       {/if}
 
       {#if policy.canSetMembership(member) && !editing}
-        <h2>Mitgliedschaft</h2>
+        <SectionHeading title="Mitgliedschaft" />
         {#key member.id + member.membershipTypes.join() + member.memberSince}<MembershipEditor {member} {model} />{/key}
       {/if}
 
       {#if policy.canSetRoles(member)}
-        <h2>Rollen</h2>
+        <SectionHeading title="Rollen" />
         <div class="stack">
           <RoleChecklist bind:value={roles} allowed={policy.grantableRoles()} legend="Rollen im Verein" />
           <p class="muted small">Die Vorstandsrolle kommt mit einer Funktion auf der Seite <a href="/board">Vorstand</a>.</p>
@@ -152,12 +153,12 @@
       {/if}
 
       {#if policy.canLinkGuardian(member)}
-        <h2>Erziehungsberechtigte</h2>
+        <SectionHeading title="Erziehungsberechtigte" />
         <GuardianLinker {member} {model} />
       {/if}
 
       {#if mayInviteLogin || (invited && member.active)}
-        <h2>Zugang</h2>
+        <SectionHeading title="Zugang" />
         {#if mayInviteLogin}
           <p class="muted small">
             Ohne eigenen Login: Erziehungsberechtigte bekommen die Nachrichten.{member.email

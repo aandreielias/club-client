@@ -1,10 +1,10 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { BrowserFile } from '../../lib/files/BrowserFile';
   import { Action } from '../../lib/state/Action.svelte';
   import { Resource } from '../../lib/state/Resource.svelte';
   import Button from '../../ui/Button.svelte';
   import ErrorNote from '../../ui/ErrorNote.svelte';
-  import InfoTip from '../../ui/InfoTip.svelte';
   import type { DocumentField, SettingSlot } from './model';
   import { filesApi } from './services';
   import SettingFilesSection from './SettingFilesSection.svelte';
@@ -49,7 +49,7 @@
 </script>
 
 <section class="panel stack" aria-label="Vorlagen">
-  <h2>Vorlagen&nbsp;<InfoTip text={INTRO} /></h2>
+  <SectionHeading title="Vorlagen" hint={INTRO} />
   <SettingFilesSection {slots}>
     {#snippet extra(slot)}
       <Button

@@ -22,7 +22,7 @@
   const reset = new Action();
   async function resetBrand() {
     const confirmed = await bus.request(CONFIRM, {
-      title: 'Standard wiederherstellen',
+      title: 'Standard wiederherstellen?',
       message: 'Farben, Schriften, Ecken, App-Name und E-Mail-Texte gehen für alle auf den Standard zurück. Die Bilder bleiben.',
       confirmLabel: 'Wiederherstellen',
     });

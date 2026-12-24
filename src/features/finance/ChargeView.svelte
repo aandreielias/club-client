@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { backStack, commands, bus, session } from '../../lib/container';
   import { useRecordActions } from '../../lib/actions/useRecordActions.svelte';
   import { useCommands } from '../../lib/keyboard/useCommands.svelte';
@@ -166,7 +167,7 @@
         </dl>
         {#if c.note}<p class="prose">{c.note}</p>{/if}
         {#if c.payments.length}
-          <h2>Zahlungen</h2>
+          <SectionHeading title="Zahlungen" />
           <ul class="rows">
             {#each c.payments as p (p.bookingId)}
               <li>

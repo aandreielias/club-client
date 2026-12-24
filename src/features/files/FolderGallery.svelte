@@ -53,7 +53,7 @@
 </script>
 
 <div class="gallery">
-  <ListToolbar {model} />
+  <ListToolbar {model} sort />
   <AsyncView resource={model.data}>
     {#snippet children()}
       {#if model.rows.some((item) => !pendingDeletes.isHidden(item.id))}

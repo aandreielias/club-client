@@ -1,7 +1,7 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { useBus } from '../../lib/bus/useBus.svelte';
   import { MAIL_SETTINGS_CHANGED } from './events';
-  import InfoTip from '../../ui/InfoTip.svelte';
   import { settings } from '../../settings';
   import { removeRecord } from '../../lib/detail/removeRecord';
   import { Action } from '../../lib/state/Action.svelte';
@@ -114,11 +114,10 @@
   {/if}
 
   <section class="stack">
-    <h2>
-      Postfächer&nbsp;<InfoTip
-        text="Persönliche Postfächer gehören einem Mitglied, geteilte (etwa vorstand@) allen mit einer der Rollen, einem der Ämter, den Trainer:innen einer Mannschaft und den gewählten Mitgliedern. Die E-Mails selbst bleiben beim Mail-Anbieter."
-      />
-    </h2>
+    <SectionHeading
+      title="Postfächer"
+      hint="Persönliche Postfächer gehören einem Mitglied, geteilte (etwa vorstand@) allen mit einer der Rollen, einem der Ämter, den Trainer:innen einer Mannschaft und den gewählten Mitgliedern. Die E-Mails selbst bleiben beim Mail-Anbieter."
+    />
     <SettingsList
       {rows}
       kind="mailbox"

@@ -24,7 +24,7 @@ export async function removeRecord(bus: EventBus, item: Removable, noun: string,
   const message = item.inUse
     ? `„${item.label}“ wird verwendet und darum archiviert: Bestehendes behält sie, für Neues ist sie nicht mehr wählbar.`
     : `„${item.label}“ wird gelöscht.`;
-  if (!(await bus.request(CONFIRM, { title: `${noun} entfernen`, message, confirmLabel: 'Entfernen', danger: true }))) return false;
+  if (!(await bus.request(CONFIRM, { title: `${noun} entfernen?`, message, confirmLabel: 'Entfernen', danger: true }))) return false;
   try {
     await (item.inUse ? ops.archive(true) : ops.delete());
     await ops.reload();

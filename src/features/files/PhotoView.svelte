@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import ActivitySection from '../../ui/ActivitySection.svelte';
   import MemberName from '../../ui/MemberName.svelte';
   import { settings } from '../../settings';
@@ -126,7 +127,7 @@
           </dl>
 
           {#if tagging}
-            <h2>Personen markieren</h2>
+            <SectionHeading title="Personen markieren" />
             <TagEditor bind:this={tagEditor} {file} {folder} {contents} ondone={() => (tagging = false)} oncancel={() => (tagging = false)} />
           {/if}
           <VersionsSection

@@ -51,13 +51,4 @@
     gap: var(--space-sm);
     margin-top: calc(-1 * var(--space-sm));
   }
-  .detail :global(h2) {
-    margin: var(--space-md) 0 0;
-    padding-bottom: var(--space-sm);
-    border-bottom: 1px solid var(--color-border);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: 0.01em;
-  }
 </style>

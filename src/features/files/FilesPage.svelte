@@ -165,7 +165,7 @@
 
   async function deleteFolder(target: Folder) {
     const ok = await bus.request(CONFIRM, {
-      title: 'Ordner löschen',
+      title: 'Ordner löschen?',
       message: `„${target.name}“ wird gelöscht. Das geht nur, wenn er leer ist.`,
       confirmLabel: 'Löschen',
       danger: true,

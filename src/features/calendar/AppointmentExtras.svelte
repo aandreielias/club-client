@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { settings } from '../../settings';
   import { bus } from '../../lib/container';
   import { TOAST } from '../../channels';
@@ -67,7 +68,7 @@
 {#if extras.value === undefined && !extras.error}
   <span class="skeleton slot" aria-busy="true" aria-label="Laden"></span>
 {:else if extras.value && offered && (editing || editable || extras.value.content || extras.value.opponent || extras.value.sets.length)}
-  <h2>{isMatch ? 'Spiel' : planLabel}</h2>
+  <SectionHeading title={isMatch ? 'Spiel' : planLabel} />
   {#if editing}
     <EditorForm action={save} submitLabel="Speichern" onsubmit={submit} oncancel={() => (editing = false)}>
       {#if isMatch}

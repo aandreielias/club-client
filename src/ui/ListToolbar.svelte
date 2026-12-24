@@ -1,18 +1,75 @@
 <script lang="ts" generics="T">
   import type { Snippet } from 'svelte';
-  import type { ListModel } from '../lib/list/ListModel.svelte';
+  import type { ListFilter, ListModel } from '../lib/list/ListModel.svelte';
+  import type { MenuEntry } from '../lib/overlay/ContextMenuService.svelte';
   import Button from './Button.svelte';
+  import ChoiceGroup from './ChoiceGroup.svelte';
+  import { openMenuAt } from './contextMenu';
   import Icon from './Icon.svelte';
   import Select from './Select.svelte';
   import Toolbar from './Toolbar.svelte';
 
   /**
-   * Toolbar of a ListModel: `leading` (page-specific filters), search, filters and reset on the left;
-   * sorting and `actions` on the right.
+   * Toolbar of a ListModel: `leading` (page-specific filters), search, the time segment, one "Filter" menu with
+   * every other filter and the active ones as removable chips on the left; `actions` (and sorting where asked) on the right.
    */
-  let { model, leading, actions }: { model: ListModel<T>; leading?: Snippet; actions?: Snippet } = $props();
+  let {
+    model,
+    leading,
+    actions,
+    sort = false,
+  }: {
+    model: ListModel<T>;
+    leading?: Snippet;
+    actions?: Snippet;
+    /** Sort select for views without column headers (gallery, board); tables sort by their headers and show it only on phones (no headers there). */
+    sort?: boolean;
+  } = $props();
 
+  const uid = $props.id();
   const sortOptions = $derived(model.columns.filter((c) => c.sortable !== false).map((c) => ({ value: c.key, label: c.label })));
+  const segments = $derived(model.filterDefinitions.filter((f) => f.kind === 'segment'));
+  const others = $derived(model.filterDefinitions.filter((f) => f.kind !== 'segment'));
+  const options = (filter: ListFilter<T>) => filter.options?.(model.data.value ?? []) ?? [];
+  const chosen = (filter: ListFilter<T>) => (model.filters[filter.key] ?? '').split(',').filter(Boolean);
+
+  /** All filters in one menu: a disabled heading per filter, its choices below, the chosen ones ticked. */
+  function filterEntries(): MenuEntry[] {
+    return others.flatMap((filter): MenuEntry[] => {
+      const value = model.filters[filter.key] ?? '';
+      if (filter.kind === 'toggle')
+        return [
+          { separator: true },
+          { label: filter.label, icon: value ? 'check' : undefined, run: () => model.setFilter(filter.key, value ? '' : '1') },
+        ];
+      const choices = options(filter);
+      if (!choices.length) return [];
+      const picked = chosen(filter);
+      const pick = (v: string) =>
+        filter.kind === 'multi'
+          ? model.setFilter(filter.key, (picked.includes(v) ? picked.filter((p) => p !== v) : [...picked, v]).join(','))
+          : model.setFilter(filter.key, value === v ? '' : v);
+      return [
+        { separator: true },
+        { label: filter.label, disabled: true, run: () => undefined },
+        ...choices.map((o) => ({ label: o.label, icon: picked.includes(o.value) ? ('check' as const) : undefined, run: () => pick(o.value) })),
+      ];
+    });
+  }
+
+  /** The filters in effect as removable chips (also one on by default, like "Nur meine"). */
+  function chips(): { key: string; label: string; remove: () => void }[] {
+    return others.flatMap((filter) => {
+      if (filter.kind === 'toggle')
+        return model.filters[filter.key] ? [{ key: filter.key, label: filter.label, remove: () => model.setFilter(filter.key, '') }] : [];
+      const picked = chosen(filter);
+      return picked.map((v) => ({
+        key: `${filter.key}:${v}`,
+        label: options(filter).find((o) => o.value === v)?.label ?? v,
+        remove: () => model.setFilter(filter.key, filter.kind === 'multi' ? picked.filter((p) => p !== v).join(',') : ''),
+      }));
+    });
+  }
 </script>
 
 <Toolbar>
@@ -30,48 +87,20 @@
         />
       </label>
     {/if}
-    {#each model.filterDefinitions as filter (filter.key)}
-      {#if filter.kind === 'select'}
-        {@const options = filter.options?.(model.data.value ?? []) ?? []}
-        <!-- A choice without options (e.g. no labels yet) is left out. -->
-        {#if options.length || model.filters[filter.key]}
-          <Select
-            inline
-            aria-label={filter.label}
-            value={model.filters[filter.key] ?? ''}
-            onchange={(value) => model.setFilter(filter.key, value)}
-            options={[{ value: '', label: filter.allLabel ?? filter.label }, ...options]}
-          />
-        {/if}
-      {:else if filter.kind === 'multi'}
-        {@const chosen = (model.filters[filter.key] ?? '').split(',').filter(Boolean)}
-        {@const options = filter.options?.(model.data.value ?? []) ?? []}
-        {#each chosen as value (value)}
-          <Button
-            pressed
-            icon="close"
-            onclick={() => model.setFilter(filter.key, chosen.filter((v) => v !== value).join(','))}
-            tooltip="Filter entfernen">{options.find((o) => o.value === value)?.label ?? value}</Button
-          >
-        {/each}
-        {#if options.some((o) => !chosen.includes(o.value))}
-          <Select
-            inline
-            aria-label={filter.label}
-            value=""
-            onchange={(value) => value && model.setFilter(filter.key, [...chosen, value].join(','))}
-            options={[{ value: '', label: filter.allLabel ?? filter.label }, ...options.filter((o) => !chosen.includes(o.value))]}
-          />
-        {/if}
-      {:else}
-        <Button
-          pressed={!!model.filters[filter.key]}
-          onclick={() => model.setFilter(filter.key, model.filters[filter.key] ? '' : '1')}
-          tooltip="Filter „{filter.label}“ {model.filters[filter.key] ? 'ausschalten' : 'einschalten'}"
-        >
-          {filter.label}
-        </Button>
-      {/if}
+    {#each segments as filter (filter.key)}
+      <ChoiceGroup
+        name="{filter.key}-{uid}"
+        label={filter.label}
+        size="sm"
+        options={filter.options?.([]) ?? []}
+        bind:value={() => model.filters[filter.key] ?? '', (value) => value && model.setFilter(filter.key, value)}
+      />
+    {/each}
+    {#if filterEntries().length}
+      <Button icon="filter" onclick={(e) => openMenuAt(e.currentTarget, filterEntries())} tooltip="Filter wählen">Filter</Button>
+    {/if}
+    {#each chips() as chip (chip.key)}
+      <Button pressed icon="close" onclick={chip.remove} tooltip="Filter entfernen">{chip.label}</Button>
     {/each}
     {#if model.activeFilters > 0}
       <Button variant="ghost" onclick={() => model.reset()}>Zurücksetzen</Button>
@@ -79,19 +108,21 @@
   {/snippet}
   {#snippet end()}
     {#if sortOptions.length}
-      <Select
-        inline
-        aria-label="Sortieren nach"
-        value={model.sort.key}
-        options={sortOptions}
-        onchange={(key) => model.setSort({ key, dir: model.sort.dir })}
-      />
-      <Button
-        variant="ghost"
-        icon="sort"
-        onclick={() => model.setSort({ key: model.sort.key, dir: model.sort.dir === 'asc' ? 'desc' : 'asc' })}
-        tooltip={model.sort.dir === 'asc' ? 'Aufsteigend, umkehren' : 'Absteigend, umkehren'}
-      />
+      <span class="sort" class:always={sort}>
+        <Select
+          inline
+          aria-label="Sortieren nach"
+          value={model.sort.key}
+          options={sortOptions}
+          onchange={(key) => model.setSort({ key, dir: model.sort.dir })}
+        />
+        <Button
+          variant="ghost"
+          icon="sort"
+          onclick={() => model.setSort({ key: model.sort.key, dir: model.sort.dir === 'asc' ? 'desc' : 'asc' })}
+          tooltip={model.sort.dir === 'asc' ? 'Aufsteigend, umkehren' : 'Absteigend, umkehren'}
+        />
+      </span>
     {/if}
     {@render actions?.()}
   {/snippet}
@@ -113,6 +144,14 @@
   }
   .search input {
     padding-left: calc(var(--space-xl) + var(--space-xs));
+  }
+  .sort {
+    display: none;
+    gap: var(--space-xs);
+  }
+  .sort.always,
+  :global([data-layout='compact']) .sort {
+    display: flex;
   }
   :global([data-layout='compact']) .search {
     width: 100%;

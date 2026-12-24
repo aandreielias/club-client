@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { permissions } from '../../lib/container';
   import { Resource } from '../../lib/state/Resource.svelte';
   import RecordLink from '../../ui/RecordLink.svelte';
@@ -15,7 +16,7 @@
 {#if held.value === undefined && !held.error}
   <span class="skeleton slot" aria-busy="true" aria-label="Laden"></span>
 {:else if held.value?.length}
-  <h2>{title}</h2>
+  <SectionHeading {title} />
   <ul class="rows">
     {#each held.value as item (item.itemId)}
       <li>

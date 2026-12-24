@@ -6,7 +6,7 @@
   import type { SettingsDraft } from '../lib/state/SettingsDraft.svelte';
   import Button from './Button.svelte';
   import ErrorNote from './ErrorNote.svelte';
-  import InfoTip from './InfoTip.svelte';
+  import SectionHeading from './SectionHeading.svelte';
 
   /**
    * Club-wide values in Einstellungen as one card: title (with the intro as ⓘ), the fields, and a save bar that appears as soon as something changed
@@ -44,9 +44,7 @@
 </script>
 
 <form class="panel stack" onsubmit={submit} novalidate aria-label={title}>
-  <h2>
-    {title}{#if intro}&nbsp;<InfoTip text={intro} />{/if}
-  </h2>
+  <SectionHeading {title} hint={intro} />
   {@render children()}
   {#if draft.dirty || draft.save.error}
     <div class="bar" role="region" aria-label="Änderungen speichern">

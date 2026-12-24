@@ -96,9 +96,9 @@ export const mailboxActions: RecordActionProvider<MailboxAdmin> = {
               confirmed(
                 bus,
                 {
-                  title: 'Postfach entfernen',
+                  title: 'Postfach entfernen?',
                   message: `${m.address}: niemand liest die Adresse dann mehr in der App. Die E-Mails selbst bleiben beim Mail-Anbieter.`,
-                  confirmLabel: 'Löschen',
+                  confirmLabel: 'Entfernen',
                   danger: true,
                 },
                 async () => {

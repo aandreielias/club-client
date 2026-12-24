@@ -8,8 +8,9 @@
   import { dragWindow, type Box } from '../lib/window/windowDrag';
   import { innerHeight, innerWidth } from 'svelte/reactivity/window';
   import { settings } from '../settings';
+  import type { IconName } from '../icons';
+  import type { CommandId } from '../shortcuts';
   import Button from './Button.svelte';
-  import ChoiceGroup, { type Choice } from './ChoiceGroup.svelte';
   import { tooltip, withKeys } from './tooltip';
 
   /**
@@ -18,15 +19,10 @@
    */
   let { win }: { win: OpenWindow } = $props();
 
-  const HINTS = {
-    center: withKeys('Fenster in die Mitte (beim Ziehen mit Alt: nicht andocken)', 'window.center'),
-    side: withKeys('Fenster an die Seite', 'window.side'),
-    bottom: withKeys('Fenster nach unten', 'window.bottom'),
-  } satisfies Record<Dock, string>;
-  const DOCK_CHOICES: readonly Choice<Dock>[] = [
-    { value: 'center', label: 'Mitte', icon: 'dockCenter', hint: HINTS.center },
-    { value: 'side', label: 'Seite', icon: 'dockSide', hint: HINTS.side },
-    { value: 'bottom', label: 'Unten', icon: 'dockBottom', hint: HINTS.bottom },
+  const DOCKS: readonly { value: Dock; label: string; icon: IconName; command: CommandId }[] = [
+    { value: 'center', label: 'Mitte', icon: 'dockCenter', command: 'window.center' },
+    { value: 'side', label: 'Seite', icon: 'dockSide', command: 'window.side' },
+    { value: 'bottom', label: 'Unten', icon: 'dockBottom', command: 'window.bottom' },
   ];
   const EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'] as const;
   type Edge = (typeof EDGES)[number];
@@ -46,7 +42,8 @@
   );
 
   let element: HTMLElement | undefined = $state();
-  let moreButton: HTMLElement | undefined = $state();
+  let header: HTMLElement | undefined = $state();
+  let dockButton: HTMLElement | undefined = $state();
   let opener: HTMLElement | null = null;
   /** Measures the middle size before a docked window undocks into it. */
   let probe: HTMLElement | undefined = $state();
@@ -66,8 +63,16 @@
   const hasActions = $derived(!!recordActions.provider(win.kind));
   const headerMenu = () => recordMenu(win.kind, win.id, { inWindow: true });
   const focusInside = () => !!element?.contains(document.activeElement);
+  const dockMenu = () =>
+    DOCKS.map((d) => ({
+      label: d.label,
+      icon: d.icon,
+      command: d.command,
+      disabled: d.value === win.dock,
+      run: () => windows.setDock(d.value, key),
+    }));
   useCommands(commands, {
-    'record.menu': { run: () => moreButton && openMenuAt(moreButton, headerMenu()), when: () => hasActions && focusInside() },
+    'record.menu': { run: () => header && openMenuAt(header, headerMenu()), when: () => hasActions && focusInside() },
     'record.copyLink': {
       run: () => copyLinkEntry(bus, windows, router, win.kind, win.id).run(),
       when: () => !win.kind.endsWith('-new') && focusInside(),
@@ -268,7 +273,7 @@
     style:z-index={windows.zIndex(key)}
     style:--cascade="{cascade * settings.window.cascadePx}px"
     role="dialog"
-    aria-labelledby="window-title-{key}"
+    aria-label={title || content.label}
     tabindex="-1"
     onpointerdowncapture={() => windows.raise(key)}
     onfocusin={() => windows.raise(key)}
@@ -296,7 +301,7 @@
       ></div>
     {/if}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <header onpointerdown={startMove}>
+    <header bind:this={header} onpointerdown={startMove} {@attach menu(headerMenu)}>
       <div class="heading">
         {#if windows.trailDepth(key)}
           <Button
@@ -307,30 +312,17 @@
             tooltip={withKeys('Zurück zum vorherigen Eintrag', 'view.back')}
           />
         {/if}
-        <h2 id="window-title-{key}" {@attach menu(headerMenu)}>{title || ' '}</h2>
       </div>
       <div class="controls">
-        {#if hasActions}
-          <span class="more" bind:this={moreButton}>
-            <Button
-              size="sm"
-              variant="ghost"
-              icon="more"
-              onclick={() => moreButton && openMenuAt(moreButton, headerMenu())}
-              tooltip={withKeys('Weitere Aktionen', 'record.menu')}
-            />
-          </span>
-        {/if}
-        <div class="docks">
-          <ChoiceGroup
-            name="window-dock-{key}"
-            label="Fensterposition"
+        <span class="docks" bind:this={dockButton}>
+          <Button
             size="sm"
-            iconOnly
-            options={DOCK_CHOICES}
-            bind:value={() => win.dock, (dock) => dock && windows.setDock(dock, key)}
+            variant="ghost"
+            icon={DOCKS.find((d) => d.value === win.dock)?.icon ?? 'dockCenter'}
+            onclick={() => dockButton && openMenuAt(dockButton, dockMenu())}
+            tooltip="Fensterposition (beim Ziehen mit Alt: nicht andocken)"
           />
-        </div>
+        </span>
         {#if content.page}
           <Button
             size="sm"
@@ -553,35 +545,14 @@
     margin-left: calc(-1 * var(--space-sm));
     animation: rise var(--motion-base) var(--motion-easing);
   }
-  h2 {
-    margin: 0;
-    overflow: hidden;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-medium);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   .window.hidden {
     display: none;
   }
-  .focused h2 {
-    color: var(--color-text);
-  }
-  .more {
-    display: contents;
-  }
-  .controls,
-  .docks {
+  .controls {
     display: flex;
     flex-shrink: 0;
     align-items: center;
     gap: 2px;
-  }
-  .docks {
-    margin-right: var(--space-sm);
-    padding-right: var(--space-sm);
-    border-right: 1px solid var(--color-border);
   }
   .body {
     flex: 1;

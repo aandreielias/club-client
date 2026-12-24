@@ -43,7 +43,7 @@ export const memberActions: RecordActionProvider<MemberRecord> = {
                 confirmed(
                   bus,
                   {
-                    title: 'Mitglied reaktivieren',
+                    title: 'Mitglied reaktivieren?',
                     message: `${name} kann sich wieder anmelden. Teams und Rollen bitte neu zuordnen.`,
                     confirmLabel: 'Reaktivieren',
                   },
@@ -64,7 +64,7 @@ export const memberActions: RecordActionProvider<MemberRecord> = {
                 confirmed(
                   bus,
                   {
-                    title: 'Mitglied deaktivieren',
+                    title: 'Mitglied deaktivieren?',
                     message: `${name} kann sich danach nicht mehr anmelden und wird aus allen Teams entfernt.`,
                     confirmLabel: 'Deaktivieren',
                     danger: true,
@@ -85,7 +85,7 @@ export const memberActions: RecordActionProvider<MemberRecord> = {
                 confirmed(
                   bus,
                   {
-                    title: 'Personendaten löschen (DSGVO)',
+                    title: 'Personendaten löschen (DSGVO)?',
                     message: `Name, E-Mail, Telefon, Geburtsdatum und Login von ${name} werden endgültig gelöscht, ebenso Erziehungsberechtigte, Benachrichtigungen und Foto-Markierungen. Einträge wie Aufgaben oder Dateien bleiben, ohne Namen. Das lässt sich nicht rückgängig machen.`,
                     confirmLabel: 'Endgültig löschen',
                     danger: true,
@@ -135,7 +135,7 @@ export const officeSettingActions: RecordActionProvider<OfficeSetting> = {
                     confirmed(
                       bus,
                       {
-                        title: 'Funktion löschen',
+                        title: 'Funktion löschen?',
                         message: `„${o.label}“ wird gelöscht. Das geht nur, wenn sie nie vergeben war und keine Sitzungsart sie nennt; sonst stelle sie auf „Nicht besetzt“.`,
                         confirmLabel: 'Löschen',
                         danger: true,

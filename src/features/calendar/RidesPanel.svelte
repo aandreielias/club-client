@@ -59,7 +59,7 @@
   {#snippet children(rides)}
     {@const shown = rides.filter((r) => !pendingDeletes.isHidden(r.id))}
     {#if !shown.length}
-      <p class="muted">Noch keine Fahrgemeinschaft. {open ? 'Wer fährt, kann hier Plätze anbieten.' : ''}</p>
+      <p class="empty">Noch keine Fahrgemeinschaft. {open ? 'Wer fährt, kann hier Plätze anbieten.' : ''}</p>
     {/if}
     <ul class="rides">
       {#each shown as ride (ride.id)}

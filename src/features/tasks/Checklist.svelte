@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { TaskDetailModel } from './TaskDetailModel.svelte';
   import type { Task } from './model';
+  import Icon from '../../ui/Icon.svelte';
 
   let { task, detail, editable }: { task: Task; detail: TaskDetailModel; editable: boolean } = $props();
 </script>
@@ -9,7 +10,13 @@
   {#each task.checklist as item (item.id)}
     <li>
       <label class:done={item.done}>
-        <input type="checkbox" checked={item.done} disabled={!editable || detail.pendingItem !== null} onchange={() => detail.toggle(item)} />
+        {#if editable}
+          <input type="checkbox" checked={item.done} disabled={detail.pendingItem !== null} onchange={() => detail.toggle(item)} />
+        {:else}
+          <span class="tick"
+            >{#if item.done}<Icon name="check" small label="Erledigt" />{/if}</span
+          >
+        {/if}
         {item.text}
       </label>
     </li>
@@ -25,6 +32,10 @@
     display: flex;
     align-items: baseline;
     gap: var(--space-sm);
+  }
+  .tick {
+    flex: none;
+    width: 1em;
   }
   .done {
     color: var(--color-text-muted);

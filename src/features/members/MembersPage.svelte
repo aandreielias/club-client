@@ -67,8 +67,8 @@
     // The skipped lines are listed after the import, so the confirmation does not open over that list.
     const skipped = parsed.problems.length ? ` ${parsed.problems.length} Zeilen werden übersprungen; die Liste folgt danach.` : '';
     const ok = await bus.request(CONFIRM, {
-      title: 'Mitglieder importieren',
-      message: `${parsed.rows.length} Konten anlegen? Jedes bekommt sofort eine Einladungs-E-Mail.${skipped}`,
+      title: 'Mitglieder importieren?',
+      message: `${parsed.rows.length} Konten werden angelegt; jedes bekommt sofort eine Einladungs-E-Mail.${skipped}`,
       confirmLabel: 'Anlegen und einladen',
     });
     if (!ok) return;
@@ -93,24 +93,17 @@
   }
 
   // Bulk actions (admin/board): pick rows, then copy addresses, add to a team or set the membership kind.
-  let selecting = $state(false);
-  let chosen = $state(new Set<string>());
   let bulkTeam = $state('');
   let bulkKind = $state('');
   let bulkBusy = $state(false);
   const selectable = (m: MemberRow) => !m.nameOnly && m.active;
-  const chosenRows = $derived(list.rows.filter((m) => chosen.has(m.id) && selectable(m)));
-  const toggle = (m: MemberRow) => {
-    const next = new Set(chosen);
-    if (!next.delete(m.id)) next.add(m.id);
-    chosen = next;
-  };
-  const stopSelecting = () => ((selecting = false), (chosen = new Set()));
   const teamOptions = $derived(directory.teams.filter((t) => !t.archived).map((t) => ({ value: t.id, label: t.name })));
   const kindOptions = $derived(membershipKinds.items.filter((k) => !k.archived).map((k) => ({ value: k.key, label: k.label })));
 
-  async function copyAddresses() {
-    const emails = chosenRows.flatMap((m) => (m.email ? [m.email] : []));
+  if (policy.canInvite()) void Promise.all([directory.loadTeams(), membershipKinds.load()]).catch(() => undefined);
+
+  async function copyAddresses(rows: readonly MemberRow[]) {
+    const emails = rows.flatMap((m) => (m.email ? [m.email] : []));
     try {
       await navigator.clipboard.writeText(emails.join('; '));
       bus.publish(TOAST, { text: `${emails.length} E-Mail-Adressen kopiert, etwa für Bcc.` });
@@ -120,9 +113,15 @@
   }
 
   /** One request per member, in order; stops at the first error and says how far it got. */
-  async function runBulk(confirm: string, each: (m: MemberRow) => Promise<unknown>, done: string) {
-    const rows = chosenRows;
-    if (!(await bus.request(CONFIRM, { title: 'Für Auswahl ausführen', message: confirm, confirmLabel: 'Ausführen' }))) return;
+  async function runBulk(
+    rows: readonly MemberRow[],
+    clear: () => void,
+    title: string,
+    confirm: string,
+    each: (m: MemberRow) => Promise<unknown>,
+    done: string,
+  ) {
+    if (!(await bus.request(CONFIRM, { title, message: confirm, confirmLabel: 'Ausführen' }))) return;
     bulkBusy = true;
     let count = 0;
     try {
@@ -131,7 +130,7 @@
         count++;
       }
       bus.publish(TOAST, { text: done });
-      stopSelecting();
+      clear();
     } catch (e) {
       bus.publish(TOAST, { text: `${count} von ${rows.length} erledigt. ${errors.text(e)}`, tone: 'error' });
     } finally {
@@ -140,15 +139,21 @@
     }
   }
 
-  const addToTeam = () =>
+  const addToTeam = (rows: readonly MemberRow[], clear: () => void) =>
     runBulk(
-      `${chosenRows.length} Mitglieder als Spieler:innen in ${directory.teamName(bulkTeam)} aufnehmen? Wer schon im Team ist, wird Spieler:in.`,
+      rows,
+      clear,
+      `${rows.length} Mitglieder ins Team ${directory.teamName(bulkTeam)} aufnehmen?`,
+      'Sie kommen als Spieler:innen ins Team; wer schon im Team ist, wird Spieler:in.',
       (m) => teamsApi.setMember(bulkTeam, m.id, 'PLAYER'),
       'Ins Team aufgenommen.',
     );
-  const setKind = () =>
+  const setKind = (rows: readonly MemberRow[], clear: () => void) =>
     runBulk(
-      `${chosenRows.length} Mitglieder bekommen die Mitgliedsart „${membershipKinds.label(bulkKind)}“; ihre bisherige wird ersetzt.`,
+      rows,
+      clear,
+      `${rows.length} Mitgliedern die Mitgliedsart „${membershipKinds.label(bulkKind)}“ geben?`,
+      'Ihre bisherige Mitgliedsart wird ersetzt.',
       (m) => membersApi.setMembership(m.id, { membershipTypes: [bulkKind], memberSince: m.memberSince }),
       'Mitgliedsart gesetzt.',
     );
@@ -160,6 +165,14 @@
   }
 </script>
 
+{#snippet bulkActions(rows: readonly MemberRow[], clear: () => void)}
+  <Button onclick={() => copyAddresses(rows)}>Adressen kopieren</Button>
+  <Select inline aria-label="Team" placeholder="Team …" value={bulkTeam} options={teamOptions} onchange={(v) => (bulkTeam = v)} />
+  <Button disabled={!bulkTeam} busy={bulkBusy} onclick={() => addToTeam(rows, clear)}>Ins Team</Button>
+  <Select inline aria-label="Mitgliedsart" placeholder="Mitgliedsart …" value={bulkKind} options={kindOptions} onchange={(v) => (bulkKind = v)} />
+  <Button disabled={!bulkKind} busy={bulkBusy} onclick={() => setKind(rows, clear)}>Mitgliedsart setzen</Button>
+{/snippet}
+
 <Page title="Mitglieder">
   {#snippet actions()}
     {#if orgAllowed}
@@ -170,20 +183,7 @@
         bind:value={() => view, (v) => pane.updateQuery({ view: v === 'org' ? 'org' : null }, true)}
       />
     {/if}
-    {#if selecting}
-      <span class="muted">{chosenRows.length} ausgewählt</span>
-      <Button onclick={() => (chosen = new Set(list.rows.filter(selectable).map((m) => m.id)))}>Alle</Button>
-      <Button disabled={!chosenRows.length} onclick={copyAddresses}>Adressen kopieren</Button>
-      <Select inline aria-label="Team" placeholder="Team …" value={bulkTeam} options={teamOptions} onchange={(v) => (bulkTeam = v)} />
-      <Button disabled={!chosenRows.length || !bulkTeam} busy={bulkBusy} onclick={addToTeam}>Ins Team</Button>
-      <Select inline aria-label="Mitgliedsart" placeholder="Mitgliedsart …" value={bulkKind} options={kindOptions} onchange={(v) => (bulkKind = v)} />
-      <Button disabled={!chosenRows.length || !bulkKind} busy={bulkBusy} onclick={setKind}>Mitgliedsart setzen</Button>
-      <Button variant="ghost" onclick={stopSelecting}>Fertig</Button>
-    {:else if policy.canInvite() && view === 'list'}
-      <Button
-        tooltip="Mehrere Mitglieder auswählen: Adressen kopieren, ins Team aufnehmen, Mitgliedsart setzen"
-        onclick={() => ((selecting = true), void directory.loadTeams(), void membershipKinds.load())}>Auswählen</Button
-      >
+    {#if policy.canInvite() && view === 'list'}
       <Button icon="download" onclick={exportCsv} disabled={!list.rows.length}>Exportieren</Button>
       <Button icon="upload" onclick={() => fileInput?.click()} busy={importing}>Importieren</Button>
       <input bind:this={fileInput} type="file" accept=".csv,text/csv" onchange={picked} hidden />
@@ -196,9 +196,7 @@
   {:else}
     <MemberTable
       {list}
-      check={selecting
-        ? { checked: (m) => chosen.has(m.id), toggle, disabled: (m) => !selectable(m), label: (m) => `${m.firstName} ${m.lastName} auswählen` }
-        : undefined}
+      bulk={policy.canInvite() ? { label: (m) => `${m.firstName} ${m.lastName} auswählen`, can: selectable, actions: bulkActions } : undefined}
       emptyAction={policy.canInvite()
         ? { label: 'Neues Konto', icon: 'add', run: () => bus.publish(WINDOW_OPEN, { kind: 'member-new', id: '-' }) }
         : null}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionHeading from '../../ui/SectionHeading.svelte';
   import { untrack } from 'svelte';
   import { settings } from '../../settings';
   import MeetingDetailsEditor from './MeetingDetailsEditor.svelte';
@@ -131,7 +132,7 @@
   async function close() {
     await view.confirm(
       {
-        title: 'Sitzung beenden',
+        title: 'Sitzung beenden?',
         message:
           'Danach lassen sich Anwesenheit und Abstimmungen nicht mehr ändern. Das Protokoll lässt sich fertigschreiben, bis es abgeschlossen ist.',
         confirmLabel: 'Beenden',
@@ -143,7 +144,7 @@
 
   async function finalizeProtocol() {
     await view.confirm(
-      { title: 'Protokoll abschließen', message: 'Danach lässt sich das Protokoll nicht mehr ändern.', confirmLabel: 'Abschließen' },
+      { title: 'Protokoll abschließen?', message: 'Danach lässt sich das Protokoll nicht mehr ändern.', confirmLabel: 'Abschließen' },
       () => view.attempt(model.action, async () => (await model.saveProtocol(protocol, minutesList())) && model.finalizeProtocol()),
       'Protokoll abgeschlossen.',
     );
@@ -209,7 +210,7 @@
         <InviteesSection meeting={m} chosen={m.chosen} type={meetingTypes.get(m.kind)} {model} />
       {/if}
 
-      <h2>Tagesordnung</h2>
+      <SectionHeading title="Tagesordnung" />
       {#if editingAgenda}
         <AgendaEditor meeting={m} {model} resolutions={resolutions.value ?? []} onclose={() => ((editingAgenda = false), void resolutions.load())} />
       {:else}
@@ -236,7 +237,7 @@
         {/if}
       {/if}
 
-      <h2>Unterlagen und Verknüpfungen</h2>
+      <SectionHeading title="Unterlagen und Verknüpfungen" />
       <MeetingLinks meeting={m} {model} />
 
       {#if m.status === 'OPEN' && meetingTypes.get(m.kind)?.selfCheckIn !== false && m.electorate.some((p) => p.memberId === me) && !m.present.some((p) => p.memberId === me)}
@@ -247,7 +248,7 @@
       {/if}
 
       {#if m.status !== 'DRAFT' && m.status !== 'CANCELLED'}
-        <h2>Anwesenheit</h2>
+        <SectionHeading title="Anwesenheit" />
         <p>
           <Tag tone={m.quorate ? 'green' : 'red'}>{m.quorate ? 'Beschlussfähig' : 'Nicht beschlussfähig'}</Tag>
           <span class="muted small"
@@ -315,7 +316,7 @@
       {/if}
 
       {#if (m.status === 'OPEN' || (m.status === 'CLOSED' && !m.protocolFinalAt)) && m.canManage}
-        <h2>Protokoll</h2>
+        <SectionHeading title="Protokoll" />
         <div class="stack">
           {#if m.status === 'CLOSED'}<p class="muted small">
               Die Sitzung ist beendet; das Protokoll lässt sich fertigschreiben und dann abschließen.
@@ -337,7 +338,7 @@
           </div>
         </div>
       {:else if m.protocol || m.agendaItems.some((i) => i.minutes)}
-        <h2>Protokoll</h2>
+        <SectionHeading title="Protokoll" />
         {#each m.agendaItems as item, index (item.id)}
           {#if item.minutes}<h3>{index + 1}. {item.title}</h3>
             <p class="text">{item.minutes}</p>{/if}

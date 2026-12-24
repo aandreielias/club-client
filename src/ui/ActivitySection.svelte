@@ -36,7 +36,7 @@
             {/each}
           </ol>
         {:else}
-          <p class="muted">Noch keine Änderungen aufgezeichnet.</p>
+          <p class="empty">Noch keine Änderungen aufgezeichnet.</p>
         {/if}
       {/snippet}
     </AsyncView>

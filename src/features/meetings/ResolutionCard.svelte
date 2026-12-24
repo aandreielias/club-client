@@ -70,7 +70,7 @@
   /** Secretly in the app: every present voter gets the vote buttons. */
   const openInApp = () =>
     confirmThen(
-      'Geheim in der App abstimmen',
+      'Geheim in der App abstimmen?',
       r.meetingId
         ? 'Alle Anwesenden stimmen jetzt auf ihrem Handy ab; du schließt die Abstimmung.'
         : 'Der Antrag geht per E-Mail und App an den ganzen Vorstand.',
@@ -80,7 +80,7 @@
     );
   const close = () =>
     confirmThen(
-      'Abstimmung schließen',
+      'Abstimmung schließen?',
       `${r.ballots} von ${r.meetingId ? r.presentVoters : r.voters} haben abgestimmt.`,
       'Schließen',
       () => meetingsApi.closeResolution(r.id),
@@ -88,7 +88,7 @@
     );
   const vote = (choice: Choice) =>
     confirmThen(
-      'Stimme abgeben',
+      'Stimme abgeben?',
       `Deine Stimme: ${CHOICE_LABELS[choice]}. Sie ist geheim und lässt sich nicht ändern.`,
       'Abstimmen',
       () => meetingsApi.vote(r.id, choice),

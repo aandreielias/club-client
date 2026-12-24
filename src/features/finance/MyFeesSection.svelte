@@ -59,7 +59,7 @@
         {/if}
       </li>
     {:else}
-      <li class="muted">Kein Mitgliedsbeitrag vorgeschrieben.</li>
+      <li class="empty">Kein Mitgliedsbeitrag vorgeschrieben.</li>
     {/each}
   </ul>
   {#if due && fees.value?.instructions}<p class="instructions small">{fees.value.instructions}</p>{/if}

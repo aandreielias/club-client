@@ -69,7 +69,7 @@
 {#if model.editing}
   <div class="stack">
     <div class="stack drop" {@attach recordDrop(['item'], (ref) => dropItem(ref.id, ref.title))}>
-      <h2>Benötigt</h2>
+      <SectionHeading title="Benötigt" />
       {#if model.needs.length}
         <ul class="entries">
           {#each model.needs as need (need.itemId)}
@@ -109,7 +109,7 @@
     </div>
 
     <div class="stack drop" {@attach recordDrop(['file'], (ref) => void dropFile(ref.id, ref.title))}>
-      <h2>Dateien</h2>
+      <SectionHeading title="Dateien" />
       {#if model.files.length}
         <ul class="entries">
           {#each model.files as file (file.id)}

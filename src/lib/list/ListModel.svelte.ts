@@ -33,8 +33,11 @@ interface ListOption {
 export interface ListFilter<T> {
   key: string;
   label: string;
-  /** `select`: one of `options` ('' = all); `toggle`: on ('1') or off (''); `multi`: several of `options`, comma-separated ('' = none). */
-  kind: 'select' | 'toggle' | 'multi';
+  /**
+   * `select`: one of `options` ('' = all); `toggle`: on ('1') or off (''); `multi`: several of `options`, comma-separated ('' = none);
+   * `segment`: one of `options`, always one chosen, shown beside the search (e.g. Bevorstehend · Vergangen).
+   */
+  kind: 'select' | 'toggle' | 'multi' | 'segment';
   /** Receives the loaded items, so options can be derived from them. */
   options?: (items: readonly T[]) => readonly ListOption[];
   /** Label of the empty choice of a select filter. */
@@ -64,6 +67,21 @@ export interface ListDefinition<T> {
 interface StoredState {
   filters: Record<string, string>;
   sort: ListSort;
+}
+
+/** The one time filter of dated lists: Bevorstehend · Vergangen. Without `upcoming` it is a server filter (`load` gets 'upcoming' or 'past'). */
+export function timeFilter<T>(upcoming?: (item: T) => boolean): ListFilter<T> {
+  return {
+    key: 'when',
+    label: 'Zeitraum',
+    kind: 'segment',
+    initial: 'upcoming',
+    options: () => [
+      { value: 'upcoming', label: 'Bevorstehend' },
+      { value: 'past', label: 'Vergangen' },
+    ],
+    test: upcoming && ((item, value) => upcoming(item) === (value === 'upcoming')),
+  };
 }
 
 /** Last keyboard row per list id, for the session (not stored). */
