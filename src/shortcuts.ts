@@ -38,7 +38,7 @@ export const SHORTCUTS = {
   // ---- Navigation ----
   'nav.home': { label: 'Zu Start', group: 'Navigation', context: 'global', keys: 'g h', path: '/' },
   'nav.calendar': { label: 'Zum Kalender', group: 'Navigation', context: 'global', keys: 'g k', path: '/calendar' },
-  'nav.events': { label: 'Zu den Terminen', group: 'Navigation', context: 'global', keys: 'g x', path: '/events' },
+  'nav.events': { label: 'Zur Terminliste', group: 'Navigation', context: 'global', keys: 'g x', path: '/calendar?view=list' },
   'nav.meetings': { label: 'Zu den Sitzungen', group: 'Navigation', context: 'global', keys: 'g s', path: '/meetings' },
   'nav.resolutions': { label: 'Zu den Beschlüssen', group: 'Navigation', context: 'global', keys: 'g u', path: '/resolutions' },
   'nav.board': { label: 'Zum Vorstand', group: 'Navigation', context: 'global', keys: 'g v', path: '/board' },

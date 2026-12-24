@@ -16,7 +16,8 @@
   import { BoardModel } from './BoardModel.svelte';
   import { boardWarning } from './messages';
   import type { Office } from './MembersApi';
-  import { boardSettings, memberPolicy as policy, membersApi } from './services';
+  import { boardSettings, memberPolicy as policy, membersApi, memberTabs } from './services';
+  import PageTabs from '../../ui/PageTabs.svelte';
 
   /** Vorstand and Rechnungsprüfer: who holds which function, until when. */
   const model = new BoardModel(membersApi);
@@ -63,6 +64,7 @@
 
 <Page title="Vorstand">
   {#snippet actions()}
+    <PageTabs name="members-tabs" tabs={memberTabs()} current="/board" />
     {#if policy.canManageOffices()}
       <Button variant="primary" icon="add" onclick={() => bus.publish(WINDOW_OPEN, { kind: 'office-assign', id: '-' })}>Funktion vergeben</Button>
     {/if}

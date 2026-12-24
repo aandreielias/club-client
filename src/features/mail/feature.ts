@@ -17,7 +17,7 @@ export const mailFeature: Feature = {
   id: 'mail',
   routes: [
     // server: MailHandlers - the own mailbox and the shared ones of the member's roles.
-    { path: '/mail', component: MailPage, nav: 'E-Mail', icon: 'mail', badge: () => mailCenter.unread },
+    { path: '/mail', component: MailPage, navParent: '/notifications' },
     detailRoute('/mailboxes/:id', MailboxView, { href: '/settings/mailboxes', label: 'Postfächer' }, { roles: ADMIN_BOARD }),
     // A record linked in a mail, opened from outside (`<website>/app/r/<code>`, see lib/router/DeepLink).
     { path: '/r/:code', component: RecordCodePage },

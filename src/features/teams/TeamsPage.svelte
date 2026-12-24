@@ -9,6 +9,8 @@
   import { TEAMS_CHANGED } from './events';
   import { TeamListModel } from '../../lib/directory/TeamListModel.svelte';
   import { teamPolicy, teamsApi } from './services';
+  import { memberTabs } from '../members/services';
+  import PageTabs from '../../ui/PageTabs.svelte';
 
   const list = new TeamListModel(async () => [...(permissions.isManager ? await teamsApi.list(false) : session.teams)], session, store);
   void list.load();
@@ -20,6 +22,7 @@
 
 <Page title="Teams">
   {#snippet actions()}
+    <PageTabs name="members-tabs" tabs={memberTabs()} current="/teams" />
     {#if teamPolicy.canCreate()}<Button variant="primary" icon="add" onclick={create}>Neues Team</Button>{/if}
   {/snippet}
 

@@ -11,7 +11,8 @@
   import { MEETING_CHANGED } from './events';
   import { MeetingListModel } from './MeetingListModel.svelte';
   import { STATUS_LABELS, STATUS_TONES } from './model';
-  import { meetingPolicy as policy, meetingsApi, meetingTypes } from './services';
+  import { committeeTabs, meetingPolicy as policy, meetingsApi, meetingTypes } from './services';
+  import PageTabs from '../../ui/PageTabs.svelte';
 
   /** Mitgliederversammlungen and Vorstandssitzungen: the coming ones first; each opens in the window. */
   const list = new MeetingListModel(
@@ -29,6 +30,7 @@
 
 <Page title="Sitzungen">
   {#snippet actions()}
+    <PageTabs name="committee-tabs" tabs={committeeTabs()} current="/meetings" />
     {#if policy.canCreate()}<Button variant="primary" icon="add" onclick={create}>Neue Sitzung</Button>{/if}
   {/snippet}
 

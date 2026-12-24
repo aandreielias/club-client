@@ -22,26 +22,22 @@ import { tournamentsFeature } from './tournaments/feature';
 const navLayout = new NavLayout(
   [
     '/',
-    { id: 'kommunikation', label: 'Kommunikation', icon: 'send', children: ['/notifications', '/mail'] },
-    { id: 'planung', label: 'Planung', icon: 'eventGroup', children: ['/calendar', '/events', '/tournaments', '/tasks'] },
-    {
-      id: 'verein',
-      label: 'Verein',
-      icon: 'club',
-      children: [
-        { id: 'personen', label: 'Personen', icon: 'members', children: ['/members', '/teams', '/board'] },
-        { id: 'gremien', label: 'Gremien', icon: 'meetings', children: ['/meetings', '/resolutions'] },
-      ],
-    },
-    {
-      id: 'verwaltung',
-      label: 'Verwaltung',
-      icon: 'offices',
-      children: ['/finance', { id: 'ablage', label: 'Ablage', icon: 'archive', children: ['/files', '/inventory', '/locations'] }, '/activity'],
-    },
+    '/calendar',
+    '/tournaments',
+    '/tasks',
+    '/members',
+    '/meetings',
+    '/notifications',
+    { id: 'verwaltung', label: 'Verwaltung', icon: 'offices', children: ['/files', '/finance', '/inventory', '/locations', '/activity'] },
   ],
-  // Orders saved before 2026-11: the old groups take the place of their new top-level row.
-  { 'group:events': 'group:planung', 'group:ablage': 'group:verwaltung' },
+  // Orders saved with earlier layouts: the old groups take the place of their new row.
+  {
+    'group:events': '/calendar',
+    'group:planung': '/calendar',
+    'group:kommunikation': '/notifications',
+    'group:verein': '/members',
+    'group:ablage': 'group:verwaltung',
+  },
 );
 
 /**

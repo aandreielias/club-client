@@ -11,7 +11,8 @@
   import { RESOLUTION_CHANGED } from './events';
   import { RESULT_TONES } from './model';
   import { ResolutionListModel, resolutionState } from './ResolutionListModel.svelte';
-  import { meetingPolicy as policy, meetingsApi } from './services';
+  import { committeeTabs, meetingPolicy as policy, meetingsApi } from './services';
+  import PageTabs from '../../ui/PageTabs.svelte';
 
   /** Every Beschluss the member may see, from meetings and circular votes; each opens in the window. */
   const list = new ResolutionListModel(meetingsApi, Number(session.clock.today().slice(0, 4)), store);
@@ -23,6 +24,7 @@
 
 <Page title="Beschlüsse">
   {#snippet actions()}
+    <PageTabs name="committee-tabs" tabs={committeeTabs()} current="/resolutions" />
     {#if policy.canCreate()}<Button variant="primary" icon="add" onclick={create}>Neuer Umlaufbeschluss</Button>{/if}
   {/snippet}
 

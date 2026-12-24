@@ -8,7 +8,10 @@
   import DateTimeInput from '../../ui/DateTimeInput.svelte';
   import Select from '../../ui/Select.svelte';
   import AudiencePicker from '../../ui/AudiencePicker.svelte';
-  import { directory } from '../../lib/container';
+  import { bus, directory } from '../../lib/container';
+  import { WINDOW_OPEN } from '../../channels';
+  import { meetingPolicy } from '../meetings/services';
+  import { tournamentPolicy } from '../tournaments/services';
   import { CLUB_WIDE, FOR_CHOSEN, type AppointmentForm } from './AppointmentForm.svelte';
   import { appointmentTypes, calendarSettings } from './services';
   import { appointmentPolicy as policy } from './services';
@@ -25,6 +28,17 @@
   }: { form: AppointmentForm; action: Action; submitLabel: string; oncancel: () => void; onsubmit: () => void; extra?: Snippet } = $props();
 
   const limits = settings.calendar;
+  /** "Neuer Termin" is the one way to create anything dated: Sitzung and Turnier switch to their own forms. */
+  const OTHER_KINDS: Record<string, string> = { '@meeting': 'meeting-new', '@tournament': 'tournament-new' };
+  const typeOptions = $derived([
+    ...appointmentTypes.options(form.type),
+    ...(!form.isEdit && meetingPolicy.canCreate() ? [{ value: '@meeting', label: 'Sitzung …' }] : []),
+    ...(!form.isEdit && tournamentPolicy.canManage() ? [{ value: '@tournament', label: 'Turnier …' }] : []),
+  ]);
+  function chooseType(type: string) {
+    if (OTHER_KINDS[type]) bus.publish(WINDOW_OPEN, { kind: OTHER_KINDS[type], id: '-' });
+    else form.type = type;
+  }
   const UNITS = [
     { value: 'weeks', label: 'Wöchentlich' },
     { value: 'months', label: 'Monatlich am selben Tag' },
@@ -62,7 +76,7 @@
 
   <div class="grid-2">
     <Field label="Art">
-      <Select bind:value={form.type} options={appointmentTypes.options(form.type)} />
+      <Select bind:value={() => form.type, chooseType} options={typeOptions} />
     </Field>
     <Field
       label="Für"

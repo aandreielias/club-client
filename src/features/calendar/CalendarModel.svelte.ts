@@ -3,11 +3,13 @@ import { Resource } from '../../lib/state/Resource.svelte';
 import type { LocalStore } from '../../lib/storage/LocalStore';
 import { ZonedClock, type LocalDate } from '../../lib/time/ZonedClock';
 
-export type CalendarView = 'month' | 'week';
+/** `list`: everything of the coming (or past) year as a list (AgendaListModel); the grids are month and week. */
+export type CalendarView = 'month' | 'week' | 'list';
 
 export const CALENDAR_VIEWS: readonly { value: CalendarView; label: string }[] = [
   { value: 'month', label: 'Monat' },
   { value: 'week', label: 'Woche' },
+  { value: 'list', label: 'Liste' },
 ];
 
 export interface CalendarPosition {
@@ -75,7 +77,7 @@ export class CalendarModel {
     private readonly store: LocalStore | null,
     initial: Partial<CalendarPosition> = {},
   ) {
-    this.view = initial.view && ['month', 'week'].includes(initial.view) ? initial.view : 'month';
+    this.view = initial.view && ['month', 'week', 'list'].includes(initial.view) ? initial.view : 'month';
     this.anchor = initial.date && /^\d{4}-\d{2}-\d{2}$/.test(initial.date) ? initial.date : clock.today();
     this.teamId = initial.teamId ?? null;
     this.hidden = store?.get<string[]>(HIDDEN_KEY) ?? [];

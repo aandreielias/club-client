@@ -15,7 +15,6 @@ const AppointmentView = lazy(() => import('./AppointmentView.svelte'));
 const AppointmentTypeCreateView = lazy(() => import('./AppointmentTypeCreateView.svelte'));
 const AppointmentTypeView = lazy(() => import('./AppointmentTypeView.svelte'));
 const CalendarPage = lazy(() => import('./CalendarPage.svelte'));
-const EventsPage = lazy(() => import('./EventsPage.svelte'));
 const AbsenceCreateView = lazy(() => import('./AbsenceCreateView.svelte'));
 const AbsencesPage = lazy(() => import('./AbsencesPage.svelte'));
 const HolidayCreateView = lazy(() => import('./HolidayCreateView.svelte'));
@@ -25,7 +24,6 @@ export const calendarFeature: Feature = {
   id: 'calendar',
   routes: [
     { path: '/calendar', component: CalendarPage, nav: 'Kalender', icon: 'calendar' },
-    { path: '/events', component: EventsPage, nav: 'Termine', icon: 'events' },
     { path: '/calendar/absences', component: AbsencesPage },
     detailRoute('/calendar/:id', AppointmentView, { href: '/calendar', label: 'Kalender' }),
     detailRoute(

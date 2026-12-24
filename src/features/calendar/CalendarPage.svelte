@@ -20,6 +20,7 @@
   import Toolbar from '../../ui/Toolbar.svelte';
   import { openMenuAt } from '../../ui/contextMenu';
   import AsyncView from '../../ui/AsyncView.svelte';
+  import AgendaSection from '../../ui/AgendaSection.svelte';
   import { CALENDAR_VIEWS, CalendarModel, type CalendarView } from './CalendarModel.svelte';
   import { TASK_CHANGED } from '../tasks/events';
   import { MEETING_CHANGED, RESOLUTION_CHANGED } from '../meetings/events';
@@ -92,7 +93,7 @@
 
   const title = $derived.by(() => {
     const { format } = session;
-    if (model.view === 'month') return format.month(model.anchor);
+    if (model.view !== 'week') return format.month(model.anchor);
     const last = model.days[model.days.length - 1];
     return `${format.shortDate(model.range.from)} – ${format.shortDate(last)} ${last.slice(0, 4)}`;
   });
@@ -179,19 +180,21 @@
     {#if policy.canCreate()}<Button variant="primary" icon="add" onclick={newAppointment}>Neuer Termin</Button>{/if}
   {/snippet}
   {#snippet context()}
-    <h2 class="period" aria-live="polite">{title}</h2>
+    {#if model.view !== 'list'}<h2 class="period" aria-live="polite">{title}</h2>{/if}
   {/snippet}
 
-  <div class="view" aria-busy={model.entries.loading}>
-    <Toolbar start={filters} end={navigation} label="Filtern und blättern" />
-    <AsyncView resource={model.entries}>
-      {#snippet children()}
-        <div class="grid-view">
-          {#if model.view === 'month'}<MonthView {model} {drag} {resizer} />{:else}<WeekView {model} {drag} {resizer} />{/if}
-        </div>
-      {/snippet}
-    </AsyncView>
-  </div>
+  {#if model.view === 'list'}
+    <AgendaSection id="calendar-list" days={365} toolbar />
+  {:else}<div class="view" aria-busy={model.entries.loading}>
+      <Toolbar start={filters} end={navigation} label="Filtern und blättern" />
+      <AsyncView resource={model.entries}>
+        {#snippet children()}
+          <div class="grid-view">
+            {#if model.view === 'month'}<MonthView {model} {drag} {resizer} />{:else}<WeekView {model} {drag} {resizer} />{/if}
+          </div>
+        {/snippet}
+      </AsyncView>
+    </div>{/if}
 </Page>
 
 {#if subscribing}<FeedDialog onclose={() => (subscribing = false)} />{/if}

@@ -7,7 +7,8 @@
   import Page from '../../ui/Page.svelte';
   import NotificationTable from './NotificationTable.svelte';
   import { NotificationListModel } from './NotificationListModel.svelte';
-  import { notificationCenter as center } from './services';
+  import { messageTabs, notificationCenter as center } from './services';
+  import PageTabs from '../../ui/PageTabs.svelte';
 
   const list = new NotificationListModel(center, () => session.format, store);
   void list.load();
@@ -25,6 +26,7 @@
 
 <Page title="Benachrichtigungen">
   {#snippet actions()}
+    <PageTabs name="message-tabs" tabs={messageTabs()} current="/notifications" />
     <LinkButton href="#/settings/notifications" tooltip="Festlegen, worüber und wie du benachrichtigt wirst">Einstellungen</LinkButton>
     <Button busy={center.markAllAction.busy} disabled={center.unread === 0} onclick={() => center.markAllRead()}>Alle als gelesen markieren</Button>
   {/snippet}

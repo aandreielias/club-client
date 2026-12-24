@@ -30,7 +30,7 @@ export const membersFeature: Feature = {
     // Guardians open their wards' profiles too (server: requireMaySee); the window checks per member.
     detailRoute('/members/:id', MemberView, { href: '/members', label: 'Mitglieder' }),
     // Who holds which function is known club-wide (server: LIST_OFFICES for every member).
-    { path: '/board', component: BoardPage, nav: 'Vorstand', icon: 'club' },
+    { path: '/board', component: BoardPage, navParent: '/members' },
     detailRoute('/membership-kinds/:key', MembershipKindView, { href: '/settings/membership', label: 'Mitgliedschaft' }, { roles: ADMIN_BOARD }),
   ],
   actions: { member: memberActions, 'membership-kind': membershipKindActions, 'office-setting': officeSettingActions },

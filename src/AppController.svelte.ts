@@ -64,6 +64,8 @@ export interface ResolvedPage {
   props: Record<string, unknown>;
   /** Sidebar label of the route, if it has one (the split pane's header). */
   label: string | null;
+  /** Path whose sidebar entry is marked: the route's own, or the page it is a tab of. */
+  navPath: string;
 }
 
 /** Drives start-up, login/logout transitions, the signed-in session and page resolution for App.svelte. */
@@ -230,6 +232,7 @@ export class AppController {
           params,
           props: route.detail ? { detail: route.detail } : {},
           label: route.nav ?? null,
+          navPath: route.navParent ?? path,
         };
     }
     return null;

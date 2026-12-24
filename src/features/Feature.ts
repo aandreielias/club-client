@@ -36,6 +36,8 @@ export interface FeatureRoute {
   guest?: true | GuestArea;
   /** Count shown next to the sidebar label (e.g. unread items); read reactively. */
   badge?: () => number;
+  /** A tab of another page without its own sidebar entry: the sidebar marks this path's entry (e.g. Teams → Mitglieder). */
+  navParent?: string;
   /** Set by {@link detailRoute}: the record view the page shows. */
   detail?: DetailRoute;
 }

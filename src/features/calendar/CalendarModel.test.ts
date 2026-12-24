@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { CalendarSources, type CalendarEntry, type CalendarItem } from '../../lib/calendar/CalendarSources';
 import type { ApiClient } from '../../lib/http/ApiClient';
 import { ZonedClock } from '../../lib/time/ZonedClock';
+import { AgendaListModel } from '../../lib/calendar/AgendaListModel.svelte';
 import { CalendarModel } from './CalendarModel.svelte';
-import { EventListModel } from './EventListModel.svelte';
 
 const vienna = new ZonedClock('Europe/Vienna');
 
@@ -141,17 +141,17 @@ describe('CalendarModel day cursor', () => {
 });
 
 describe('CalendarModel views', () => {
-  it('opens an old list link or preference as month view', () => {
+  it('opens an unknown view as month view', () => {
     const sources = new CalendarSources(api([]));
-    const model = new CalendarModel(sources, new ZonedClock('Europe/Vienna'), null, { view: 'list' as never, date: '2026-10-15' });
+    const model = new CalendarModel(sources, new ZonedClock('Europe/Vienna'), null, { view: 'year' as never, date: '2026-10-15' });
     expect(model.view).toBe('month');
   });
 });
 
-describe('EventListModel', () => {
-  it('loads the coming year, or the past one', () => {
-    expect(EventListModel.range('2026-10-19', false)).toEqual({ from: '2026-10-19', to: '2027-10-19' });
-    expect(EventListModel.range('2026-10-19', true)).toEqual({ from: '2025-10-19', to: '2026-10-19' });
+describe('AgendaListModel', () => {
+  it('loads the coming days, or as many past ones', () => {
+    expect(AgendaListModel.range('2026-10-19', 365, false)).toEqual({ from: '2026-10-19', to: '2027-10-19' });
+    expect(AgendaListModel.range('2026-10-19', 365, true)).toEqual({ from: '2025-10-19', to: '2026-10-19' });
   });
 });
 

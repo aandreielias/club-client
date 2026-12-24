@@ -5,7 +5,7 @@
   import { useCommands } from '../../lib/keyboard/useCommands.svelte';
   import { useBus } from '../../lib/bus/useBus.svelte';
   import Button from '../../ui/Button.svelte';
-  import ChoiceGroup from '../../ui/ChoiceGroup.svelte';
+  import PageTabs from '../../ui/PageTabs.svelte';
   import { usePane } from '../../lib/split/usePane';
   import OrgChart from './OrgChart.svelte';
   import Dialog from '../../ui/Dialog.svelte';
@@ -18,13 +18,9 @@
   import { membersToCsv, parseMemberImport, runMemberImport, type ImportProblem } from './MemberCsv.svelte';
   import { teamsApi } from '../teams/services';
   import { MemberListModel, type MemberRow } from './MemberListModel.svelte';
-  import { boardSettings, memberPolicy as policy, membersApi, membershipKinds } from './services';
+  import { boardSettings, memberPolicy as policy, membersApi, membershipKinds, memberTabs } from './services';
 
   const pane = usePane();
-  const VIEWS = [
-    { value: 'list', label: 'Liste' },
-    { value: 'org', label: 'Organigramm' },
-  ] as const;
   // The Organigramm is for coaches, admin and board (server: MemberHandlers.orgChart).
   const orgAllowed = $derived(session.hasRole(...PRIVILEGED));
   const view = $derived(orgAllowed && pane.query.get('view') === 'org' ? 'org' : 'list');
@@ -175,14 +171,7 @@
 
 <Page title="Mitglieder">
   {#snippet actions()}
-    {#if orgAllowed}
-      <ChoiceGroup
-        name="members-view"
-        label="Ansicht"
-        options={VIEWS}
-        bind:value={() => view, (v) => pane.updateQuery({ view: v === 'org' ? 'org' : null }, true)}
-      />
-    {/if}
+    <PageTabs name="members-tabs" tabs={memberTabs()} current={view === 'org' ? '/members?view=org' : '/members'} />
     {#if policy.canInvite() && view === 'list'}
       <Button icon="download" onclick={exportCsv} disabled={!list.rows.length}>Exportieren</Button>
       <Button icon="upload" onclick={() => fileInput?.click()} busy={importing}>Importieren</Button>

@@ -145,7 +145,7 @@
       logo={session.club.assets.logo}
       user={displayName(session.member)}
       items={app.navigation}
-      current={router.path}
+      current={app.page?.navPath ?? router.path}
       connection={live.status}
       onlogout={logout}
       settingsBack={inSettings ? appPath : null}

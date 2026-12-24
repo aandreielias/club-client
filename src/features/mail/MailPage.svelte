@@ -16,6 +16,8 @@
   import { MailListModel } from './MailListModel.svelte';
   import { MAIL_FOLDERS, type MailFolder } from './model';
   import { mailApi, mailCenter as center } from './services';
+  import { messageTabs } from '../notifications/services';
+  import PageTabs from '../../ui/PageTabs.svelte';
 
   /** The member's mailboxes: pick a mailbox and folder, open a mail in the window (docked to the side it reads like a mail app). */
   const list = new MailListModel(mailApi, () => session.format, store);
@@ -52,6 +54,7 @@
 
 <Page title="E-Mail">
   {#snippet actions()}
+    <PageTabs name="message-tabs" tabs={messageTabs()} current="/mail" />
     {#if current?.signatureEditable}<Button icon="signature" onclick={editSignature}>Signatur</Button>{/if}
     {#if boxes.length}<Button variant="primary" icon="add" onclick={compose}>Neue E-Mail</Button>{/if}
   {/snippet}

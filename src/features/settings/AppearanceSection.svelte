@@ -21,6 +21,7 @@
   const VIEWS = [
     { value: 'month', label: 'Monat' },
     { value: 'week', label: 'Woche' },
+    { value: 'list', label: 'Liste' },
   ] as const;
   const HOURS = Array.from({ length: 25 }, (_, h) => ({ value: String(h), label: `${h} Uhr` }));
   const clubAction = new Action();

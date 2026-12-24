@@ -14,7 +14,9 @@ export const tournamentsFeature: Feature = {
   home: { id: 'tournaments', label: 'Turniere', component: TournamentsHome },
   routes: [
     // Every member reads tournaments; tournament guests too (their own only, server: TournamentHandlers.visible).
-    { path: '/tournaments', component: TournamentsPage, nav: 'Turniere', icon: 'trophy', guest: 'TOURNAMENTS' },
+    // Guests' own entry (`visible` counts only for members, who find tournaments in the calendar list).
+    { path: '/tournaments', component: TournamentsPage, nav: 'Turniere', icon: 'trophy', guest: 'TOURNAMENTS', visible: () => false },
+    { path: '/tournaments', component: TournamentsPage, navParent: '/calendar' },
     detailRoute('/tournaments/:id', TournamentView, { href: '/tournaments', label: 'Turniere' }, { guest: 'TOURNAMENTS' }),
   ],
   actions: { tournament: tournamentActions },

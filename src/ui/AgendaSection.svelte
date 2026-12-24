@@ -1,26 +1,33 @@
 <script lang="ts">
   import { recordMenu } from './contextMenu';
-  import { bus, calendarSources, directory, session } from '../lib/container';
+  import { bus, calendarSources, directory, session, store } from '../lib/container';
   import { NAVIGATE, WINDOW_OPEN } from '../channels';
   import { AgendaListModel } from '../lib/calendar/AgendaListModel.svelte';
   import DataTable from './DataTable.svelte';
   import SectionHeading from './SectionHeading.svelte';
   import Tag from './Tag.svelte';
 
-  /** Start page section: the next days from the calendar (all sources, or one such as appointments). */
-  let { id, title, days, source, href, limit }: { id: string; title: string; days: number; source?: string; href?: string; limit?: number } =
-    $props();
+  /** The next days from the calendar (all sources, or one such as appointments): start page sections, and with `toolbar` the calendar's Liste. */
+  let {
+    id,
+    title,
+    days,
+    source,
+    href,
+    limit,
+    toolbar = false,
+  }: { id: string; title?: string; days: number; source?: string; href?: string; limit?: number; toolbar?: boolean } = $props();
 
   // svelte-ignore state_referenced_locally
-  const agenda = new AgendaListModel(calendarSources, session.clock, { id, days, source }, () => session.format, directory, null);
+  const agenda = new AgendaListModel(calendarSources, session.clock, { id, days, source }, () => session.format, directory, toolbar ? store : null);
   void agenda.load();
   directory.loadRosters();
 </script>
 
-<SectionHeading {title} {href} />
+{#if title}<SectionHeading {title} {href} />{/if}
 <DataTable
   model={agenda}
-  toolbar={false}
+  {toolbar}
   {limit}
   rowKey={(e) => e.key}
   record={(e) => (e.window ? { ...e.window, title: e.title } : null)}

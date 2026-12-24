@@ -11,10 +11,7 @@ const TeamView = lazy(() => import('./TeamView.svelte'));
 
 export const teamsFeature: Feature = {
   id: 'teams',
-  routes: [
-    { path: '/teams', component: TeamsPage, nav: 'Teams', icon: 'teams' },
-    detailRoute('/teams/:id', TeamView, { href: '/teams', label: 'Teams' }),
-  ],
+  routes: [{ path: '/teams', component: TeamsPage, navParent: '/members' }, detailRoute('/teams/:id', TeamView, { href: '/teams', label: 'Teams' })],
   actions: { team: teamActions },
   windows: {
     team: { label: 'Team', component: TeamView, page: (id) => `/teams/${encodeURIComponent(id)}` },
