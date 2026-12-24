@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import EditorForm from '../../ui/EditorForm.svelte';
   import { settings } from '../../settings';
   import type { Action } from '../../lib/state/Action.svelte';
@@ -20,7 +21,8 @@
     submitLabel,
     oncancel,
     onsubmit,
-  }: { form: AppointmentForm; action: Action; submitLabel: string; oncancel: () => void; onsubmit: () => void } = $props();
+    extra,
+  }: { form: AppointmentForm; action: Action; submitLabel: string; oncancel: () => void; onsubmit: () => void; extra?: Snippet } = $props();
 
   const limits = settings.calendar;
   const UNITS = [
@@ -145,4 +147,5 @@
       </div>
     {/if}
   {/if}
+  {@render extra?.()}
 </EditorForm>

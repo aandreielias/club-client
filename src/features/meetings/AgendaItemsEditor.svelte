@@ -82,7 +82,7 @@
                   <DateInput bind:value={row.implementDue} min={today} />
                 </label>
               </div>
-              <MemberChips bind:value={row.assigneeIds} {candidates} label="Umsetzung durch" placeholder="Umsetzung durch (sonst Vorstand)" />
+              <MemberChips bind:value={row.assigneeIds} {candidates} label="Zuständig" placeholder="Zuständige wählen" />
             {/if}
             <input
               bind:value={row.note}

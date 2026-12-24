@@ -68,7 +68,7 @@
     const skipped = parsed.problems.length ? ` ${parsed.problems.length} Zeilen werden übersprungen; die Liste folgt danach.` : '';
     const ok = await bus.request(CONFIRM, {
       title: 'Mitglieder importieren?',
-      message: `${parsed.rows.length} Konten werden angelegt; jedes bekommt sofort eine Einladungs-E-Mail.${skipped}`,
+      message: `${parsed.rows.length} Mitglieder werden angelegt; jedes bekommt sofort eine Einladungs-E-Mail.${skipped}`,
       confirmLabel: 'Anlegen und einladen',
     });
     if (!ok) return;
@@ -83,7 +83,7 @@
       });
       problems = [...parsed.problems, ...failed].sort((a, b) => a.line - b.line);
       bus.publish(TOAST, {
-        text: `${parsed.rows.length - failed.length} von ${parsed.rows.length} Konten angelegt.`,
+        text: `${parsed.rows.length - failed.length} von ${parsed.rows.length} Mitgliedern angelegt.`,
         tone: failed.length ? 'error' : 'info',
       });
     } finally {
@@ -187,7 +187,7 @@
       <Button icon="download" onclick={exportCsv} disabled={!list.rows.length}>Exportieren</Button>
       <Button icon="upload" onclick={() => fileInput?.click()} busy={importing}>Importieren</Button>
       <input bind:this={fileInput} type="file" accept=".csv,text/csv" onchange={picked} hidden />
-      <Button variant="primary" icon="add" onclick={() => bus.publish(WINDOW_OPEN, { kind: 'member-new', id: '-' })}>Neues Konto</Button>
+      <Button variant="primary" icon="add" onclick={() => bus.publish(WINDOW_OPEN, { kind: 'member-new', id: '-' })}>Mitglied hinzufügen</Button>
     {/if}
   {/snippet}
 
@@ -198,7 +198,7 @@
       {list}
       bulk={policy.canInvite() ? { label: (m) => `${m.firstName} ${m.lastName} auswählen`, can: selectable, actions: bulkActions } : undefined}
       emptyAction={policy.canInvite()
-        ? { label: 'Neues Konto', icon: 'add', run: () => bus.publish(WINDOW_OPEN, { kind: 'member-new', id: '-' }) }
+        ? { label: 'Mitglied hinzufügen', icon: 'add', run: () => bus.publish(WINDOW_OPEN, { kind: 'member-new', id: '-' }) }
         : null}
     />
     {#if list.data.value}<p class="muted small count">{list.activeCount} aktive Mitglieder</p>{/if}

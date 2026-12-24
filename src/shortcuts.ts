@@ -138,7 +138,7 @@ export const SHORTCUTS = {
   'member.deactivate': { label: 'Mitglied deaktivieren', group: 'Mitglied', context: 'window', keys: '' },
   'member.reactivate': { label: 'Mitglied reaktivieren', group: 'Mitglied', context: 'window', keys: '' },
   'member.erase': { label: 'Personendaten löschen (DSGVO)', group: 'Mitglied', context: 'window', keys: '' },
-  'team.addMember': { label: 'Mitglied hinzufügen', group: 'Team', context: 'window', keys: '' },
+  'team.addMember': { label: 'Ins Team aufnehmen', group: 'Team', context: 'window', keys: '' },
   'team.requestPlayer': { label: 'Spieler:in anfragen', group: 'Team', context: 'window', keys: '' },
   'team.newSeason': { label: 'Neue Saison', group: 'Team', context: 'window', keys: '' },
   'tournament.draw': { label: 'Auslosen', group: 'Turnier', context: 'window', keys: '' },

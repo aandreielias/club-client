@@ -95,10 +95,6 @@
   .steps li > span {
     display: grid;
   }
-  .done a {
-    color: var(--color-text-muted);
-    text-decoration: line-through;
-  }
   .warn {
     color: var(--color-danger);
   }

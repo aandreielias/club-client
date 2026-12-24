@@ -34,8 +34,8 @@ export interface CalendarEntry {
   allDay: boolean;
   hue: Hue;
   teamId: string | null;
-  /** Struck through (cancelled appointments, done tasks, closed meetings). */
-  inactive: boolean;
+  /** Cancelled appointments are struck through; done tasks and closed meetings only muted. */
+  inactive: 'cancelled' | 'done' | null;
   /** Short extra text, e.g. the type or "Fällig". */
   label: string;
   /** What opens on click: a window, or a page when the record has none (absences, offices). */
@@ -125,7 +125,7 @@ export class CalendarSources {
       allDay: item.allDay,
       hue: info.hue,
       teamId: item.teamId,
-      inactive: item.inactive,
+      inactive: item.inactive ? (item.category === 'APPOINTMENT' ? 'cancelled' : 'done') : null,
       label: info.label,
       window: page === undefined ? { kind: item.kind, id: item.id } : null,
       path: page ?? null,

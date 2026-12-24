@@ -168,7 +168,7 @@
 
       <dl class="props">
         <dt>Wann</dt>
-        <dd>{session.format.dateTime(m.startsAt)} – {session.format.time(m.endsAt)}</dd>
+        <dd>{session.format.detailRange(m.startsAt, m.endsAt, session.clock.localDate(m.startsAt) === session.clock.localDate(m.endsAt))}</dd>
         {#if m.location}<dt>Ort</dt>
           <dd>{m.location}</dd>{/if}
         {#if m.online && (m.status === 'INVITED' || m.status === 'OPEN')}<dt>Online</dt>

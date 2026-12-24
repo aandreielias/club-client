@@ -344,6 +344,14 @@ legend {
 input.short {
   width: 6rem;
 }
+/* Cancelled records are struck through; done ones only step back. */
+.cancelled {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+.done {
+  color: var(--color-text-muted);
+}
 /* "Nothing here" inside a section; the Empty component is for a whole page or list. */
 .empty {
   margin: 0;

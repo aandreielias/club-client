@@ -64,8 +64,7 @@
 </script>
 
 <button
-  class="chip"
-  class:inactive={entry.inactive}
+  class={['chip', entry.inactive]}
   class:fill
   class:before
   class:after
@@ -214,9 +213,5 @@
   }
   .answer.no {
     color: var(--color-danger);
-  }
-  .inactive .title {
-    color: var(--color-text-muted);
-    text-decoration: line-through;
   }
 </style>

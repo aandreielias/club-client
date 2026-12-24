@@ -37,8 +37,4 @@
     flex: none;
     width: 1em;
   }
-  .done {
-    color: var(--color-text-muted);
-    text-decoration: line-through;
-  }
 </style>

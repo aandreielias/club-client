@@ -13,7 +13,7 @@ const entry: CalendarEntry = {
   allDay: false,
   hue: 'blue',
   teamId: null,
-  inactive: false,
+  inactive: null,
   label: 'Training',
   window: { kind: 'appointment', id: 'a' },
   path: null,

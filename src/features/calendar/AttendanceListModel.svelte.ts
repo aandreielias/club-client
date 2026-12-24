@@ -16,7 +16,7 @@ export class AttendanceListModel extends ListModel<AttendanceEntry> {
         searchText: (e) => e.name,
         columns: [
           { key: 'name', label: 'Name', value: (e) => e.name },
-          { key: 'status', label: 'Antwort', value: (e) => RANK[e.status ?? 'OPEN'], format: (e) => responseLabel(e.status), width: '8rem' },
+          { key: 'status', label: 'Zusage', value: (e) => RANK[e.status ?? 'OPEN'], format: (e) => responseLabel(e.status), width: '8rem' },
           {
             key: 'present',
             label: 'Da',
@@ -37,7 +37,7 @@ export class AttendanceListModel extends ListModel<AttendanceEntry> {
         filters: [
           {
             key: 'status',
-            label: 'Antwort',
+            label: 'Zusage',
             kind: 'select',
             allLabel: 'Alle Antworten',
             options: () => [...RESPONSE_OPTIONS.map((o) => ({ value: o.value as string, label: o.label })), { value: 'OPEN', label: 'Offen' }],

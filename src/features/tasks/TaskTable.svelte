@@ -56,10 +56,3 @@
     {/if}
   {/snippet}
 </DataTable>
-
-<style>
-  .done {
-    color: var(--color-text-muted);
-    text-decoration: line-through;
-  }
-</style>

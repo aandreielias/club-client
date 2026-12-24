@@ -16,7 +16,7 @@ const entry = (key: string, start: string, end: string | null, extra: Partial<Ca
   allDay: false,
   hue: 'blue',
   teamId: null,
-  inactive: false,
+  inactive: null,
   label: '',
   window: { kind: 'x', id: key },
   path: null,

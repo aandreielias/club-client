@@ -118,7 +118,7 @@ const TABS: { [K in SectionId]: Omit<SettingsTab, 'id'> } = {
   },
   'calendar-rules': {
     label: 'Kalender-Regeln',
-    hint: 'Kabinen-Bezeichnungen, Erinnerung an Mitzubringendes, wie weit offene Antworten reichen und wie viele Plätze ein Auto anbietet.',
+    hint: 'Kabinen-Bezeichnungen, Erinnerung an Mitzubringendes, wie weit offene Zusagen reichen und wie viele Plätze ein Auto anbietet.',
     icon: 'calendar',
     keywords: 'kabinen herren damen fahrgemeinschaft plätze erinnerung material offene antworten',
   },

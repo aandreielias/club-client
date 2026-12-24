@@ -75,14 +75,14 @@
   useBus(bus, APPOINTMENTS_CHANGED, ({ data }) => {
     if (!data.appointmentIds.includes(detail.id)) return;
     if (!edit.save.busy && !edit.editing) void detail.appointment.load();
-    if (!links.editing && !links.save.busy) void links.load();
+    if (!links.save.busy) void links.load();
   });
   useBus(bus, RESPONSE_CHANGED, ({ data }) => {
     if (data.appointmentId === detail.id && !detail.respondAction.busy) void detail.attendance.load();
   });
   useBus(bus, LIVE_RESYNC, () => {
     if (!edit.save.busy && !edit.editing) void detail.appointment.load();
-    if (!links.editing && !links.save.busy) void links.load();
+    if (!links.save.busy) void links.load();
     if (!detail.respondAction.busy) void detail.attendance.load();
   });
 
@@ -131,10 +131,8 @@
 
   function when(appointment: Appointment): string {
     const { clock, format } = session;
-    const day = clock.localDate(appointment.startsAt);
-    return day === clock.localDate(appointment.endsAt)
-      ? `${format.dayHeading(day)}, ${format.range(appointment.startsAt, appointment.endsAt, true)}`
-      : format.range(appointment.startsAt, appointment.endsAt, false);
+    const sameDay = clock.localDate(appointment.startsAt) === clock.localDate(appointment.endsAt);
+    return format.detailRange(appointment.startsAt, appointment.endsAt, sameDay);
   }
 
   const deadlineHours = (appointment: Appointment) => appointmentTypes.get(appointment.type)?.answerDeadlineHours ?? 0;
@@ -146,10 +144,16 @@
     return 'Nur Mitglieder des Teams können antworten.';
   }
 
+  let extras = $state<AppointmentExtras>();
+
   async function submit() {
     const original = edit.form?.original;
-    if (original && (await edit.submit((form) => calendarApi.update(original.id, form.toPatch()), 'Termin gespeichert.')))
-      void detail.appointment.load();
+    const write = async (form: AppointmentForm) => {
+      await calendarApi.update(original!.id, form.toPatch());
+      await extras?.save();
+      return true;
+    };
+    if (original && (await edit.submit(write, 'Termin gespeichert.'))) void detail.appointment.load();
   }
 </script>
 
@@ -169,11 +173,13 @@
 
       {#if edit.form}
         <div class="editing" {@attach edit.track}>
-          <AppointmentEditor form={edit.form} action={edit.save} submitLabel="Speichern" oncancel={() => edit.cancel()} onsubmit={submit} />
+          <AppointmentEditor form={edit.form} action={edit.save} submitLabel="Speichern" oncancel={() => edit.cancel()} onsubmit={submit}>
+            {#snippet extra()}<AppointmentExtras bind:this={extras} {appointment} editing />{/snippet}
+          </AppointmentEditor>
         </div>
       {:else}
         {#if appointment.cancelled && appointment.cancelReason}
-          <p class="cancelled">Grund der Absage: {appointment.cancelReason}</p>
+          <p class="muted">Grund der Absage: {appointment.cancelReason}</p>
         {/if}
         <!-- Facts left, the small map right (below on phones) when the place has a map pin. -->
         <div class="top" class:with-map={place?.lat != null}>
@@ -216,12 +222,12 @@
 
         <LinksSection model={links} editable={policy.canEdit(appointment)} />
 
-        <AppointmentExtras {appointment} editable={policy.canEdit(appointment)} />
+        <AppointmentExtras {appointment} />
 
         {#if appointmentTypes.get(appointment.type)?.expectAnswers === 'NONE'}
           <!-- server: attendance.answers-off — no answers for this type -->
         {:else}
-          <SectionHeading title={respondents.length > 1 || respondents[0]?.name !== 'Ich' ? 'Antwort' : 'Meine Antwort'} />
+          <SectionHeading title={respondents.length > 1 || respondents[0]?.name !== 'Ich' ? 'Zusage' : 'Meine Zusage'} />
           {#if policy.canRespond(appointment, new Date(), deadlineHours(appointment))}
             <AsyncView resource={detail.attendance}>
               {#snippet children()}
@@ -294,11 +300,6 @@
   }
   :global(:root[data-layout='compact']) .top.with-map {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .cancelled {
-    margin: 0;
-    color: var(--color-danger);
-    font-weight: var(--font-weight-bold);
   }
   .place {
     display: flex;

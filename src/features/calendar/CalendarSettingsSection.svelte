@@ -42,7 +42,7 @@
     <Field label="Erinnerung an Mitzubringendes" hint="Wer Material für einen Termin hat, wird so viele Stunden davor erinnert (1 bis 336).">
       <input type="number" min="1" max="336" bind:value={draft.value.itemRemindHours} class="short" />
     </Field>
-    <Field label="Offene Antworten" hint="So viele Tage im Voraus listet die Startseite Termine ohne Antwort (7 bis 60).">
+    <Field label="Offene Zusagen" hint="So viele Tage im Voraus listet die Startseite Termine ohne Zusage (7 bis 60).">
       <input type="number" min="7" max="60" bind:value={draft.value.openAnswerDays} class="short" />
     </Field>
     <Field label="Plätze pro Fahrgemeinschaft" hint="Höchstens so viele freie Plätze bietet ein Auto oder Bus an (1 bis 50).">

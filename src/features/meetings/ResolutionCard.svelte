@@ -172,12 +172,12 @@
       value={r.assignees.map((a) => a.memberId)}
       candidates={people.value ?? []}
       known={r.assignees}
-      label="Umsetzung durch"
-      placeholder="Umsetzung durch (sonst Vorstand)"
+      label="Zuständig"
+      placeholder="Zuständige wählen"
       onchange={setAssignees}
     />
   {:else if r.assignees.length}
-    <p class="muted small">Umsetzung durch: {r.assignees.map((a) => a.name).join(', ')}</p>
+    <p class="muted small">Zuständig: {r.assignees.map((a) => a.name).join(', ')}</p>
   {/if}
   {#if r.implementDue && !r.taskId}<p class="muted small">Umsetzen bis {session.format.date(r.implementDue)}</p>{/if}
   {#if r.taskId}

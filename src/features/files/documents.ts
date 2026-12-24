@@ -237,7 +237,7 @@ export class MockDocuments {
       IBAN: bank.iban,
       BIC: bank.bic,
       Dokument: titled ? labelOf(slot) : null,
-      Erstellt: titled ? new Intl.DateTimeFormat('de-AT', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${today}T00:00:00Z`)) : null,
+      Erstellt: titled ? new Intl.DateTimeFormat(club.locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${today}T00:00:00Z`)) : null,
     };
   }
 }

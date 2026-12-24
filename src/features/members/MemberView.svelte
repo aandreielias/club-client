@@ -10,10 +10,8 @@
   import { useRecordActions } from '../../lib/actions/useRecordActions.svelte';
   import RecordActionButtons from '../../ui/RecordActionButtons.svelte';
   import { memberActions } from './actions';
-  import { displayName, ROLE_LABELS, type Member, type Role } from '../../lib/types';
+  import { displayName, ROLE_LABELS } from '../../lib/types';
   import AsyncView from '../../ui/AsyncView.svelte';
-  import Button from '../../ui/Button.svelte';
-  import ErrorNote from '../../ui/ErrorNote.svelte';
   import Detail from '../../ui/Detail.svelte';
   import Tag from '../../ui/Tag.svelte';
   import type { WindowHandle } from '../../lib/window/WindowService.svelte';
@@ -22,10 +20,8 @@
   import HeldItemsSection from './HeldItemsSection.svelte';
   import MyFeesSection from '../finance/MyFeesSection.svelte';
   import MemberAbsencesSection from '../calendar/MemberAbsencesSection.svelte';
-  import MembershipEditor from './MembershipEditor.svelte';
   import { MemberDetailModel } from './MemberDetailModel.svelte';
-  import ProfileEditor from './ProfileEditor.svelte';
-  import RoleChecklist from './RoleChecklist.svelte';
+  import MemberEditor from './MemberEditor.svelte';
   import { memberPolicy as policy, membersApi, membershipKinds } from './services';
 
   /** One member: profile, roles, guardians, access. Window and page. */
@@ -51,27 +47,6 @@
   useCommands(commands, {
     'record.edit': { run: () => (editing = true), when: () => !editing && !!model.member.value && policy.canEditProfile(model.member.value) },
   });
-  let roles = $state<Role[]>([]);
-  let rolesFor = $state<string | null>(null);
-
-  // Role draft follows the loaded member until the admin starts changing it.
-  $effect(() => {
-    const member = model.member.value;
-    if (member && rolesFor !== member.id + member.roles.join()) {
-      roles = [...member.roles];
-      rolesFor = member.id + member.roles.join();
-    }
-  });
-
-  const rolesChanged = $derived(!!model.member.value && [...roles].sort().join() !== [...model.member.value.roles].sort().join());
-
-  async function saveRoles(member: Member) {
-    if (await model.setRoles(roles)) {
-      view.notify('Rollen gespeichert.');
-      if (policy.isSelf(member)) await session.loadMe();
-    }
-  }
-
   const mayInviteLogin = $derived(!!model.member.value && !model.member.value.login && model.member.value.active && policy.canInvite());
 
   const act = useRecordActions(
@@ -85,7 +60,7 @@
 
 <AsyncView resource={model.member}>
   {#snippet children(member)}
-    <Detail title={editing ? 'Profil bearbeiten' : [member.firstName, member.middleName, member.lastName].filter(Boolean).join(' ')}>
+    <Detail title={editing ? 'Mitglied bearbeiten' : [member.firstName, member.middleName, member.lastName].filter(Boolean).join(' ')}>
       {#snippet actions()}
         <RecordActionButtons actions={act} />
       {/snippet}
@@ -96,7 +71,7 @@
       {/snippet}
 
       {#if editing}
-        <ProfileEditor {member} {model} ondone={() => (editing = false)} />
+        <MemberEditor {member} {model} ondone={() => (editing = false)} />
       {:else}
         <dl class="props">
           <dt>Private E-Mail</dt>
@@ -111,14 +86,11 @@
           <dd>{member.birthDate ? session.format.date(member.birthDate) : '–'}</dd>
           <dt>Foto-Einwilligung</dt>
           <dd>{member.photoConsent ? 'Ja' : 'Nein'}</dd>
-          <!-- Who sets the membership sees it in the form below. -->
-          {#if !policy.canSetMembership(member)}
-            <dt>Mitgliedschaft</dt>
-            <dd>{membershipKinds.text(member)}</dd>
-            {#if member.memberSince}
-              <dt>Mitglied seit</dt>
-              <dd>{session.format.date(member.memberSince)}</dd>
-            {/if}
+          <dt>Mitgliedschaft</dt>
+          <dd>{membershipKinds.text(member)}</dd>
+          {#if member.memberSince}
+            <dt>Mitglied seit</dt>
+            <dd>{session.format.date(member.memberSince)}</dd>
           {/if}
         </dl>
         {#key member.id}<FamilySection
@@ -132,26 +104,6 @@
         {#key member.id}<MyFeesSection memberId={member.id} history />{/key}
       {/if}
 
-      {#if policy.canSetMembership(member) && !editing}
-        <SectionHeading title="Mitgliedschaft" />
-        {#key member.id + member.membershipTypes.join() + member.memberSince}<MembershipEditor {member} {model} />{/key}
-      {/if}
-
-      {#if policy.canSetRoles(member)}
-        <SectionHeading title="Rollen" />
-        <div class="stack">
-          <RoleChecklist bind:value={roles} allowed={policy.grantableRoles()} legend="Rollen im Verein" />
-          <p class="muted small">Die Vorstandsrolle kommt mit einer Funktion auf der Seite <a href="/board">Vorstand</a>.</p>
-          {#if policy.isSelf(member)}<p class="muted small">Die eigene Admin-Rolle lässt sich nicht entfernen.</p>{/if}
-          <ErrorNote error={model.rolesAction.error} />
-          <div>
-            <Button variant="primary" busy={model.rolesAction.busy} disabled={!rolesChanged} onclick={() => saveRoles(member)}
-              >Rollen speichern</Button
-            >
-          </div>
-        </div>
-      {/if}
-
       {#if policy.canLinkGuardian(member)}
         <SectionHeading title="Erziehungsberechtigte" />
         <GuardianLinker {member} {model} />
@@ -163,7 +115,7 @@
           <p class="muted small">
             Ohne eigenen Login: Erziehungsberechtigte bekommen die Nachrichten.{member.email
               ? ''
-              : ' Für einen Login zuerst unter „Profil bearbeiten“ eine E-Mail eintragen.'}
+              : ' Für einen Login zuerst unter „Bearbeiten“ eine E-Mail eintragen.'}
           </p>
         {:else if invited && member.active}
           <p class="muted small">Noch nicht angemeldet. Der Link in der Einladung gilt nur eine Zeit lang.</p>

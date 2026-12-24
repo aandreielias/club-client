@@ -438,9 +438,9 @@ export type Choice = 'YES' | 'NO' | 'ABSTAIN';
 export type Result = 'PASSED' | 'FAILED' | 'NOT_QUORATE';
 
 export const MAJORITY_LABELS: Readonly<Record<Majority, string>> = {
-  SIMPLE: 'Mehr als die Hälfte',
-  TWO_THIRDS: 'Zwei Drittel',
-  THREE_QUARTERS: 'Drei Viertel',
+  SIMPLE: 'Einfache Mehrheit',
+  TWO_THIRDS: '⅔-Mehrheit',
+  THREE_QUARTERS: '¾-Mehrheit',
 };
 
 export const CHOICE_LABELS: Readonly<Record<Choice, string>> = { YES: 'Ja', NO: 'Nein', ABSTAIN: 'Enthaltung' };

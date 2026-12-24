@@ -56,7 +56,7 @@
     busy: () => edit.save.busy,
     changed: () => {
       if (!edit.editing) void detail.load();
-      if (!links.editing && !links.save.busy) void links.load();
+      if (!links.save.busy) void links.load();
     },
   });
 
@@ -224,8 +224,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-xs) var(--space-sm);
-  }
-  .done {
-    text-decoration: line-through;
   }
 </style>

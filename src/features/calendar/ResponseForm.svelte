@@ -56,7 +56,7 @@
   {:else if entry?.unconfirmed}
     <p class="note warn">Die Zeit hat sich geändert. Bitte die Antwort bestätigen oder ändern.</p>
   {/if}
-  <ChoiceGroup name="response" label="Antwort" {options} bind:value={status} />
+  <ChoiceGroup name="response" label="Zusage" {options} bind:value={status} />
   <Field label={reasonNeeded ? 'Begründung' : 'Begründung (optional)'} hint="Sehen nur Trainer:innen des Teams, Vorstand und Admins.">
     <input bind:value={reason} maxlength={settings.calendar.reasonMaxLength} required={reasonNeeded} />
   </Field>

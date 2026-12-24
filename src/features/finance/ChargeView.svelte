@@ -172,7 +172,7 @@
             {#each c.payments as p (p.bookingId)}
               <li>
                 <RecordLink kind="booking" id={p.bookingId}>{session.format.date(p.paidOn)}</RecordLink>
-                <span class:struck={p.reversed}>{money(p.amountCents)}</span>
+                <span class:cancelled={p.reversed}>{money(p.amountCents)}</span>
                 {#if p.reversed}<Tag tone="gray">Storniert</Tag>{/if}
               </li>
             {/each}
@@ -182,9 +182,3 @@
     </Detail>
   {/snippet}
 </AsyncView>
-
-<style>
-  .struck {
-    text-decoration: line-through;
-  }
-</style>

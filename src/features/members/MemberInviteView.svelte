@@ -19,7 +19,7 @@
   const today = session.clock.today();
   const form = new InviteForm(today);
   // svelte-ignore state_referenced_locally
-  const create = new CreateController(bus, handle, 'Neues Konto anlegen');
+  const create = new CreateController(bus, handle, 'Mitglied hinzufügen');
   const max = settings.members.nameMaxLength;
   const guardians = new Resource(() => directory.allMembers());
   void guardians.load();
@@ -28,13 +28,13 @@
   );
 
   async function submit() {
-    await create.submit(async () => (await membersApi.invite(form.toInvitation())).id, 'member', 'Konto angelegt, Einladung verschickt.');
+    await create.submit(async () => (await membersApi.invite(form.toInvitation())).id, 'member', 'Mitglied angelegt, Einladung verschickt.');
   }
 </script>
 
-<Detail title="Neues Konto anlegen">
+<Detail title="Mitglied hinzufügen">
   <p class="muted">Daten aus dem Aufnahmeantrag eintragen. Die Person bekommt an ihre private E-Mail einen Link und legt ihr Passwort fest.</p>
-  <EditorForm action={create.save} submitLabel="Konto anlegen" validate={form} onsubmit={submit} oncancel={() => handle.close()}>
+  <EditorForm action={create.save} submitLabel="Hinzufügen und einladen" validate={form} onsubmit={submit} oncancel={() => handle.close()}>
     <div class="grid-3">
       <Field label="Vorname" error={form.error('firstName')}>
         <input bind:value={form.firstName} maxlength={max} required />

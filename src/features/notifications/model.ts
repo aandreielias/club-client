@@ -76,7 +76,7 @@ export const NOTIFICATION_KINDS: readonly { value: NotificationKind; label: stri
   },
   { value: 'RIDE', label: 'Fahrgemeinschaften', hint: 'Wer in dein Auto steigt oder aussteigt, und wenn deine Mitfahrt ausfällt.' },
   { value: 'ITEM_REMINDER', label: 'Gegenstände mitbringen', hint: 'Vor einem Termin, für den du etwas aus dem Inventar hast.' },
-  { value: 'CHANGE_DECIDED', label: 'Kontoänderungen', hint: 'Wenn der Vorstand über deine Änderungsanfrage entschieden hat.' },
+  { value: 'CHANGE_DECIDED', label: 'Änderungsanfragen', hint: 'Wenn der Vorstand über deine Änderungsanfrage entschieden hat.' },
   { value: 'TEAM', label: 'Teams', hint: 'Für Vorstand und Admins: wenn Trainer:innen jemanden ins Team aufnehmen möchten.' },
   { value: 'MAIL', label: 'Neue E-Mails', hint: 'Wenn in deinem Vereins-Postfach oder einem geteilten Postfach eine E-Mail ankommt.' },
   { value: 'FEE', label: 'Mitgliedsbeiträge', hint: 'Erinnerung, wenn dein Beitrag oder der deiner Kinder überfällig ist.' },

@@ -94,7 +94,7 @@
         <Select bind:value={majority} options={allowed.map((m) => ({ value: m, label: MAJORITY_LABELS[m] }))} aria-label="Mehrheit" />
       </Field>
     {/if}
-    <MemberChips bind:value={assignees} candidates={people.value ?? []} label="Umsetzung durch" placeholder="Umsetzung durch (sonst Vorstand)" />
+    <MemberChips bind:value={assignees} candidates={people.value ?? []} label="Zuständig" placeholder="Zuständige wählen" />
     <Field label="Umsetzen bis (optional)" hint="Fälligkeit der Aufgabe, wenn der Beschluss angenommen ist.">
       <DateInput bind:value={implementDue} min={session.clock.today()} />
     </Field>

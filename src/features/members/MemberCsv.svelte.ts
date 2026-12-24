@@ -255,7 +255,7 @@ export async function runMemberImport(
       created.set(key(row), member.id);
       if (row.membership) await call(() => api.setMembership(member.id, row.membership!));
     } catch (error) {
-      problems.push({ line: row.line, text: done ? `Konto angelegt, Mitgliedschaft nicht gesetzt: ${describe(error)}` : describe(error) });
+      problems.push({ line: row.line, text: done ? `Mitglied angelegt, Mitgliedschaft nicht gesetzt: ${describe(error)}` : describe(error) });
     }
   }
   if (!links) return problems;
@@ -274,7 +274,7 @@ export async function runMemberImport(
         else await call(() => links.setTeam(team.id, memberId));
       }
     } catch (error) {
-      problems.push({ line: row.line, text: `Konto angelegt, nicht verknüpft: ${describe(error)}` });
+      problems.push({ line: row.line, text: `Mitglied angelegt, nicht verknüpft: ${describe(error)}` });
     }
   }
   return problems;

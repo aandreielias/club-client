@@ -24,7 +24,7 @@
   let { model, editable }: { model: LinksModel; editable: boolean } = $props();
 
   // Renamed or deleted items and files show up without a reload; changes to other items and files fetch nothing.
-  const reload = () => !model.editing && !model.save.busy && void model.load();
+  const reload = () => !model.save.busy && void model.load();
   useBus(bus, ITEM_CHANGED, ({ data }) => model.links.value?.needs.some((n) => n.itemId === data.itemId) && reload());
   useBus(bus, FILES_CHANGED, ({ data }) => {
     const files = model.links.value?.files ?? [];
@@ -40,41 +40,82 @@
     }
   }
 
-  async function save() {
-    if (await model.commit()) bus.publish(TOAST, { text: 'Benötigt und Dateien gespeichert.' });
-  }
+  // Each add, remove and quantity is saved at once; the open picker closes with Escape.
+  let adding = $state<'items' | 'files' | null>(null);
   backStack.while(
-    () => model.editing,
-    () => model.cancel(),
+    () => adding !== null,
+    () => (adding = null),
   );
+  function add(list: 'items' | 'files') {
+    adding = list;
+    if (list === 'items') void model.items.load();
+  }
+  function setQuantity(itemId: string, quantity: number) {
+    if (LinksModel.quantityError(quantity)) bus.publish(TOAST, { text: `Menge: ${LinksModel.quantityError(quantity)}.` });
+    else void model.change(() => model.needs.forEach((n) => n.itemId === itemId && (n.quantity = quantity)));
+  }
 
   // Items and files dragged in from a list, the other pane or a name (record windows: `item`, `folderId:fileId`).
   function dropItem(itemId: string, name: string) {
-    model.addItem(itemId);
-    if (!model.needs.some((n) => n.itemId === itemId)) bus.publish(TOAST, { text: `„${name}“ ist nicht im Inventar.` });
+    void model.items.load().then(() =>
+      model.change(() => {
+        model.addItem(itemId);
+        if (!model.needs.some((n) => n.itemId === itemId)) bus.publish(TOAST, { text: `„${name}“ ist nicht im Inventar.` });
+      }),
+    );
   }
-  async function dropFile(id: string, name: string) {
-    if (!(await model.dropFile(id.slice(id.indexOf(':') + 1), name))) bus.publish(TOAST, { text: `„${name}“ lässt sich hier nicht anhängen.` });
+  function dropFile(id: string, name: string) {
+    void model.change(async () => {
+      if (!(await model.dropFile(id.slice(id.indexOf(':') + 1), name))) bus.publish(TOAST, { text: `„${name}“ lässt sich hier nicht anhängen.` });
+    });
   }
 </script>
 
-{#snippet heading(title: string)}
+{#snippet heading(title: string, list: 'items' | 'files')}
   <SectionHeading {title}>
     {#snippet actions()}
-      {#if editable}<Button size="sm" variant="ghost" onclick={() => model.edit()} tooltip="{title} bearbeiten">Bearbeiten</Button>{/if}
+      {#if editable && adding !== list}<Button size="sm" variant="ghost" icon="add" onclick={() => add(list)}>Hinzufügen</Button>{/if}
     {/snippet}
   </SectionHeading>
+  {#if adding === list}
+    <div class="add">
+      {#if list === 'items'}
+        <SearchSelect
+          search={(q) => model.findItems(q).map((o) => ({ value: o.id, label: o.label }))}
+          onpick={(id) => void model.change(() => model.addItem(id))}
+          placeholder={model.items.loading ? 'Inventar wird geladen' : 'Gegenstand suchen und hinzufügen'}
+          emptyText={model.items.value?.length === 0 ? 'Das Inventar ist leer.' : 'Kein passender Gegenstand.'}
+          aria-label="Gegenstand hinzufügen"
+        />
+      {:else}
+        <SearchSelect
+          search={async (q) => (await model.findFiles(q)).map((o) => ({ value: o.id, label: o.label }))}
+          onpick={(id) => void model.change(() => model.addFile(id))}
+          debounceMs={settings.links.searchDebounceMs}
+          placeholder="Datei suchen und hinzufügen"
+          emptyText="Keine passende Datei."
+          aria-label="Datei hinzufügen"
+        />
+      {/if}
+    </div>
+  {/if}
 {/snippet}
 
-{#if model.editing}
-  <div class="stack">
-    <div class="stack drop" {@attach recordDrop(['item'], (ref) => dropItem(ref.id, ref.title))}>
-      <SectionHeading title="Benötigt" />
-      {#if model.needs.length}
+{#snippet remove(name: string, drop: () => void)}
+  <Button size="sm" variant="ghost" icon="close" tooltip="{name} entfernen" disabled={model.save.busy} onclick={() => void model.change(drop)} />
+{/snippet}
+
+{#if model.links.value === undefined && !model.links.error}
+  <span class="skeleton slot" aria-busy="true" aria-label="Laden"></span>
+{:else if model.links.value}
+  {@const links = model.links.value}
+  {#if links.needs.length || editable}
+    <div class="stack drop" {@attach editable && recordDrop(['item'], (ref) => dropItem(ref.id, ref.title))}>
+      {@render heading('Benötigt', 'items')}
+      {#if links.needs.length}
         <ul class="entries">
-          {#each model.needs as need (need.itemId)}
-            {@const error = LinksModel.quantityError(need.quantity)}
-            <li class:deleted={need.deleted}>
+          {#each links.needs as need (need.itemId)}
+            <li class="need" class:deleted={need.deleted}>
               <span class="name">
                 <!-- Members see what is needed; only admin, board and coaches open the inventory. -->
                 <RecordLink kind="item" id={need.itemId} allowed={!need.deleted && permissions.isPrivileged} hint="Gegenstand öffnen"
@@ -82,129 +123,74 @@
                 >
               </span>
               {#if need.deleted}<Tag tone="danger">Gelöscht</Tag>{:else}<span></span>{/if}
-              <input
-                class="quantity"
-                type="number"
-                min="1"
-                max={settings.links.maxQuantity}
-                aria-label="Menge {need.name}"
-                aria-invalid={error !== null}
-                bind:value={need.quantity}
-              />
-              <span class="muted stock">{need.stock !== null ? `von ${need.stock}` : ''}</span>
-              <Button size="sm" variant="ghost" icon="close" tooltip="{need.name} entfernen" onclick={() => model.removeItem(need.itemId)} />
-            </li>
-          {/each}
-        </ul>
-      {/if}
-      <div class="add">
-        <SearchSelect
-          search={(q) => model.findItems(q).map((o) => ({ value: o.id, label: o.label }))}
-          onpick={(id) => model.addItem(id)}
-          placeholder={model.items.loading ? 'Inventar wird geladen' : 'Gegenstand suchen und hinzufügen'}
-          emptyText={model.items.value?.length === 0 ? 'Das Inventar ist leer.' : 'Kein passender Gegenstand.'}
-          aria-label="Gegenstand hinzufügen"
-        />
-      </div>
-    </div>
-
-    <div class="stack drop" {@attach recordDrop(['file'], (ref) => void dropFile(ref.id, ref.title))}>
-      <SectionHeading title="Dateien" />
-      {#if model.files.length}
-        <ul class="entries">
-          {#each model.files as file (file.id)}
-            <li class:deleted={file.deleted}>
-              <span class="name">{file.name}</span>
-              {#if file.deleted}<Tag tone="danger">Gelöscht</Tag>{:else}<span></span>{/if}
-              <span></span>
-              <span></span>
-              <Button size="sm" variant="ghost" icon="close" tooltip="{file.name} entfernen" onclick={() => model.removeFile(file.id)} />
-            </li>
-          {/each}
-        </ul>
-      {/if}
-      <div class="add">
-        <SearchSelect
-          search={async (q) => (await model.findFiles(q)).map((o) => ({ value: o.id, label: o.label }))}
-          onpick={(id) => model.addFile(id)}
-          debounceMs={settings.links.searchDebounceMs}
-          placeholder="Datei suchen und hinzufügen"
-          emptyText="Keine passende Datei."
-          aria-label="Datei hinzufügen"
-        />
-      </div>
-    </div>
-
-    <ErrorNote error={model.save.error ?? model.items.error} />
-    <div class="row">
-      <Button variant="primary" busy={model.save.busy} disabled={!model.valid} onclick={save}>Speichern</Button>
-      <Button variant="ghost" onclick={() => model.cancel()}>Abbrechen</Button>
-    </div>
-  </div>
-{:else if model.links.value === undefined && !model.links.error}
-  <span class="skeleton slot" aria-busy="true" aria-label="Laden"></span>
-{:else if model.links.value}
-  {@const links = model.links.value}
-  {#if links.needs.length || editable}
-    {@render heading('Benötigt')}
-    {#if links.needs.length}
-      <ul class="entries">
-        {#each links.needs as need (need.itemId)}
-          <li class="need" class:deleted={need.deleted}>
-            <span class="name">{need.name}</span>
-            {#if need.deleted}<Tag tone="danger">Gelöscht</Tag>{:else}<span></span>{/if}
-            <!-- Amount, then where the items are, right-aligned below it. -->
-            <span class="amount">
-              <span>
-                <span class="quantity-text">{need.quantity}</span>
-                {#if need.stock !== null}<span class="stock" class:short={LinksModel.short(need)}>von {need.stock} im Inventar</span>{/if}
-              </span>
-              {#if need.places?.length}
-                <span class="places muted">
-                  {#each need.places as place, i (i)}
-                    <span class="place">
-                      {#if place.kind === 'LOCATION' && place.id && place.name}<RecordLink kind="location" id={place.id}>{place.name}</RecordLink>
-                      {:else if place.kind === 'PERSON' && place.id === session.member.id}<strong>bei dir</strong>
-                      {:else if place.kind === 'PERSON' && place.id && place.name}<RecordLink
-                          kind="member"
-                          id={place.id}
-                          allowed={permissions.canSeeMember(place.id)}
-                          hint="Profil öffnen">{place.name}</RecordLink
-                        >
-                      {:else}{placeName(place)}{/if}
-                      {place.quantity}
-                    </span>
-                  {/each}
+              <!-- Amount, then where the items are, right-aligned below it. -->
+              <span class="amount">
+                <span>
+                  {#if editable}
+                    <input
+                      class="quantity"
+                      type="number"
+                      min="1"
+                      max={settings.links.maxQuantity}
+                      aria-label="Menge {need.name}"
+                      value={need.quantity}
+                      onchange={(e) => setQuantity(need.itemId, e.currentTarget.valueAsNumber)}
+                    />
+                  {:else}<span class="quantity-text">{need.quantity}</span>{/if}
+                  {#if need.stock !== null}<span class="stock" class:short={LinksModel.short(need)}>von {need.stock} im Inventar</span>{/if}
                 </span>
-              {/if}
-            </span>
-          </li>
-        {/each}
-      </ul>
-    {:else}
-      <p class="empty">Nichts eingetragen.</p>
-    {/if}
+                {#if need.places?.length}
+                  <span class="places muted">
+                    {#each need.places as place, i (i)}
+                      <span class="place">
+                        {#if place.kind === 'LOCATION' && place.id && place.name}<RecordLink kind="location" id={place.id}>{place.name}</RecordLink>
+                        {:else if place.kind === 'PERSON' && place.id === session.member.id}<strong>bei dir</strong>
+                        {:else if place.kind === 'PERSON' && place.id && place.name}<RecordLink
+                            kind="member"
+                            id={place.id}
+                            allowed={permissions.canSeeMember(place.id)}
+                            hint="Profil öffnen">{place.name}</RecordLink
+                          >
+                        {:else}{placeName(place)}{/if}
+                        {place.quantity}
+                      </span>
+                    {/each}
+                  </span>
+                {/if}
+              </span>
+              {#if editable}{@render remove(need.name, () => model.removeItem(need.itemId))}{/if}
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="empty">Nichts eingetragen.</p>
+      {/if}
+    </div>
   {/if}
   {#if links.files.length || editable}
-    {@render heading('Dateien')}
-    {#if links.files.length}
-      <ul class="entries">
-        {#each links.files as file (file.id)}
-          <li class="file" class:deleted={file.deleted}>
-            {#if file.deleted}
-              <span class="name">{file.name}</span>
-              <Tag tone="danger">Gelöscht</Tag>
-            {:else}
-              <span class="name"><RecordLink kind="file" id="{file.folderId}:{file.id}" hint="Vorschau öffnen">{file.name}</RecordLink></span>
-              <Button size="sm" variant="ghost" icon="download" onclick={() => download(file)} tooltip="{file.name} herunterladen" />
-            {/if}
-          </li>
-        {/each}
-      </ul>
-    {:else}
-      <p class="empty">Keine Dateien.</p>
-    {/if}
+    <div class="stack drop" {@attach editable && recordDrop(['file'], (ref) => dropFile(ref.id, ref.title))}>
+      {@render heading('Dateien', 'files')}
+      {#if links.files.length}
+        <ul class="entries">
+          {#each links.files as file (file.id)}
+            <li class="file" class:deleted={file.deleted}>
+              {#if file.deleted}
+                <span class="name">{file.name}</span>
+                <Tag tone="danger">Gelöscht</Tag>
+              {:else}
+                <span class="name"><RecordLink kind="file" id="{file.folderId}:{file.id}" hint="Vorschau öffnen">{file.name}</RecordLink></span>
+                <Button size="sm" variant="ghost" icon="download" onclick={() => download(file)} tooltip="{file.name} herunterladen" />
+              {/if}
+              {#if editable}{@render remove(file.name, () => model.removeFile(file.id))}{/if}
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="empty">Keine Dateien.</p>
+      {/if}
+    </div>
   {/if}
+  <ErrorNote error={model.save.error ?? model.items.error} />
 {:else}
   <ErrorNote error={model.links.error} />
 {/if}
@@ -243,10 +229,10 @@
     color: var(--color-danger);
   }
   li.file {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
   }
   li.need {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
     align-items: start;
     padding: var(--space-xs) 0;
   }

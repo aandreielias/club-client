@@ -48,10 +48,3 @@
     {/snippet}
   </DataTable>
 </Page>
-
-<style>
-  .cancelled {
-    color: var(--color-text-muted);
-    text-decoration: line-through;
-  }
-</style>

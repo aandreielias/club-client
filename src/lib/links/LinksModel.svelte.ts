@@ -5,16 +5,15 @@ import type { LinksApi } from './LinksApi';
 import type { FileOption, FileRef, ItemOption, Links, Need } from './model';
 
 /**
- * "Benötigt" list and attachments of one appointment or task: the saved state plus an edit draft.
- * Deleted entries stay in the draft until removed; the server keeps them, but refuses adding them anew.
+ * "Benötigt" list and attachments of one appointment or task: the saved state plus the draft of one
+ * change, saved at once (`change`). Deleted entries stay until removed; the server keeps them, but refuses adding them anew.
  */
 export class LinksModel {
   readonly links: Resource<Links>;
-  /** Inventory for the item picker, loaded when editing starts. */
+  /** Inventory for the item picker, loaded when the picker opens. */
   readonly items: Resource<ItemOption[]>;
   readonly save = new Action();
 
-  editing = $state(false);
   #found: FileOption[] = [];
   needs = $state<Need[]>([]);
   files = $state<FileRef[]>([]);
@@ -29,7 +28,7 @@ export class LinksModel {
   ) {
     this.links = new Resource(() => this.api.get(this.owner));
     this.items = new Resource(() => this.api.items());
-    this.itemChoices = $derived((this.items.value ?? []).filter((o) => !this.needs.some((n) => n.itemId === o.id)));
+    this.itemChoices = $derived((this.items.value ?? []).filter((o) => !this.links.value?.needs.some((n) => n.itemId === o.id)));
     this.valid = $derived(this.needs.every((n) => LinksModel.quantityError(n.quantity) === null));
   }
 
@@ -42,17 +41,13 @@ export class LinksModel {
     return !links || (links.needs.length === 0 && links.files.length === 0);
   }
 
-  edit(): void {
+  /** One change on a copy of the saved lists, saved at once. False when it was invalid or the save failed. */
+  async change(apply: () => void | Promise<unknown>): Promise<boolean> {
     const links = this.links.value ?? { needs: [], files: [] };
     this.needs = links.needs.map((n) => ({ ...n }));
     this.files = links.files.map((f) => ({ ...f }));
-    this.save.reset();
-    this.editing = true;
-    void this.items.load();
-  }
-
-  cancel(): void {
-    this.editing = false;
+    await apply();
+    return this.commit();
   }
 
   addItem(itemId: string, quantity = 1): void {
@@ -75,7 +70,7 @@ export class LinksModel {
   async findFiles(query: string): Promise<FileOption[]> {
     const hits = await this.api.files(query, settings.links.fileResults);
     this.#found = hits;
-    return hits.filter((h) => !this.files.some((f) => f.id === h.id));
+    return hits.filter((h) => !this.links.value?.files.some((f) => f.id === h.id));
   }
 
   addFile(fileId: string): void {
@@ -99,7 +94,7 @@ export class LinksModel {
     this.files = this.files.filter((f) => f.id !== fileId);
   }
 
-  async commit(): Promise<boolean> {
+  private async commit(): Promise<boolean> {
     if (!this.valid) return false;
     const saved = await this.save.attempt(() =>
       this.api.set(
@@ -108,10 +103,7 @@ export class LinksModel {
         this.files.map((f) => f.id),
       ),
     );
-    if (saved) {
-      this.links.set(saved);
-      this.editing = false;
-    }
+    if (saved) this.links.set(saved);
     return !!saved;
   }
 

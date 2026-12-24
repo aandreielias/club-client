@@ -52,7 +52,7 @@
         {#if history && (c.payments.length || c.note)}
           <ul class="history muted small">
             {#each c.payments as p (p.bookingId)}
-              <li class:struck={p.reversed}>{session.format.date(p.paidOn)}: {money(p.amountCents)} bezahlt{p.reversed ? ' (storniert)' : ''}</li>
+              <li class:cancelled={p.reversed}>{session.format.date(p.paidOn)}: {money(p.amountCents)} bezahlt{p.reversed ? ' (storniert)' : ''}</li>
             {/each}
             {#if c.note}<li>{c.note}</li>{/if}
           </ul>
@@ -74,8 +74,5 @@
   .instructions {
     margin: var(--space-xs) 0 0;
     white-space: pre-line;
-  }
-  .struck {
-    text-decoration: line-through;
   }
 </style>

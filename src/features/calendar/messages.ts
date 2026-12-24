@@ -65,6 +65,6 @@ export const CALENDAR_MESSAGES: MessageCatalog = {
   'ride.not-passenger': 'Nur Mitfahrer, ihre Eltern oder der Fahrer können das ändern.',
   'ride.note-too-long': 'Die Notiz ist zu lang (höchstens 200 Zeichen).',
   'calendar-settings.invalid':
-    'Bis zu 4 Kabinen-Bezeichnungen (je 1 bis 40 Zeichen), Erinnerung 1 bis 336 Stunden, offene Antworten 7 bis 60 Tage, 1 bis 50 Plätze.',
+    'Bis zu 4 Kabinen-Bezeichnungen (je 1 bis 40 Zeichen), Erinnerung 1 bis 336 Stunden, offene Zusagen 7 bis 60 Tage, 1 bis 50 Plätze.',
   'ride.seats-invalid': 'Ungültige Anzahl freier Plätze.',
 };

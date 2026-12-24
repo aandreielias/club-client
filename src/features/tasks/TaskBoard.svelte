@@ -215,8 +215,4 @@
   .card:hover {
     background: var(--color-hover);
   }
-  .done {
-    color: var(--color-text-muted);
-    text-decoration: line-through;
-  }
 </style>

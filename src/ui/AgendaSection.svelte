@@ -32,16 +32,9 @@
     {#if column.key === 'label'}
       <Tag tone={entry.hue}>{entry.label}</Tag>
     {:else if column.key === 'title'}
-      <span class:inactive={entry.inactive}>{entry.title}</span>
+      <span class={entry.inactive}>{entry.title}</span>
     {:else}
       {agenda.display(entry, column)}
     {/if}
   {/snippet}
 </DataTable>
-
-<style>
-  .inactive {
-    color: var(--color-text-muted);
-    text-decoration: line-through;
-  }
-</style>
