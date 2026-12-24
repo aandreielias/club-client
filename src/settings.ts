@@ -233,6 +233,8 @@ export const settings = {
     control: {
       height: '30px',
       paddingX: '10px',
+      /** Every control's height in the compact layout: a finger's tap target. */
+      tap: '44px',
     },
     icon: {
       size: '16px',

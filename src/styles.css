@@ -446,6 +446,9 @@ input.short {
   margin: 0;
   overflow-wrap: anywhere;
 }
+:root[data-layout='compact'] {
+  --control-height: var(--control-tap);
+}
 :root[data-layout='compact'] .props {
   grid-template-columns: minmax(6rem, 8rem) 1fr;
 }
