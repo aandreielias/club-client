@@ -140,7 +140,7 @@
     gap: var(--space-md);
     padding: var(--space-sm) var(--space-md);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
   }
   .ride {
     flex: 1;

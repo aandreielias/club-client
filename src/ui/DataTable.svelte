@@ -325,10 +325,10 @@
     background: var(--color-hover);
   }
   td:first-child {
-    border-radius: var(--radius-md) 0 0 var(--radius-md);
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
   }
   td:last-child {
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   }
   .primary {
     font-weight: var(--font-weight-medium);
@@ -374,7 +374,7 @@
   :global([data-layout='compact']) td.check {
     float: left;
     min-height: 0;
-    padding-top: 4px;
+    padding-top: var(--space-xs);
   }
   :global([data-layout='compact']) td:not(.primary, .check)::before {
     content: attr(data-label);

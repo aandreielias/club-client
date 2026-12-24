@@ -134,9 +134,9 @@
     width: min(620px, calc(100vw - 32px));
     max-height: 60vh;
     overflow: hidden;
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     background: var(--color-elevated);
-    box-shadow: var(--color-shadow-window);
+    box-shadow: var(--color-shadow-popover);
     translate: -50% 0;
   }
   .query {
@@ -156,7 +156,7 @@
     background: transparent;
     box-shadow: none !important;
     color: var(--color-text);
-    font-size: 15px;
+    font-size: var(--font-size-section);
   }
   ul {
     overflow-y: auto;
@@ -169,7 +169,7 @@
     gap: var(--space-md);
     min-height: 34px;
     padding: 0 var(--space-md);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background var(--motion-fast);
   }

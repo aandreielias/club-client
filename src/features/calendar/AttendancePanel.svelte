@@ -103,7 +103,7 @@
 <style>
   .marks {
     display: inline-flex;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
   }
   .summary {
     display: flex;
@@ -118,7 +118,7 @@
   .summary dd {
     margin: 0;
     color: var(--hue);
-    font-size: var(--font-size-h2);
+    font-size: var(--font-size-section);
     font-weight: var(--font-weight-bold);
     font-variant-numeric: tabular-nums;
   }

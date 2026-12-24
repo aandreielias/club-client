@@ -199,7 +199,7 @@
 <style>
   .period {
     margin: 0;
-    font-size: var(--font-size-h2);
+    font-size: var(--font-size-section);
   }
   .view {
     display: grid;

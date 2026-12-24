@@ -395,7 +395,7 @@
     overflow: hidden;
     background: var(--call-bg);
     color: var(--color-text);
-    box-shadow: var(--color-shadow-window);
+    box-shadow: var(--color-shadow-popover);
     transition:
       top var(--motion-window) var(--motion-easing),
       left var(--motion-window) var(--motion-easing),
@@ -428,7 +428,7 @@
     min-height: 240px;
     max-width: 100vw;
     max-height: 100dvh;
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     resize: both;
   }
   .side {
@@ -448,7 +448,7 @@
     left: var(--layout-sidebar-width);
     width: calc(100vw - var(--layout-sidebar-width));
     height: var(--call-bottom-height);
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
   /* Next to the docked detail window: the side call ends above a bottom window, the bottom call left of a side window. */
   :global(:root[data-window-bottom]) .side:not(.bar) {
@@ -636,7 +636,7 @@
     margin: 0;
     overflow: hidden;
     aspect-ratio: 16 / 9;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-hover);
     outline: 3px solid transparent;
     outline-offset: -3px;

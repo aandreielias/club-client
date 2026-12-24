@@ -21,9 +21,8 @@ import {
   type TaskStage,
   type TaskStatus,
 } from './model';
-import { HUES } from '../calendar/model';
 import type { MockEvent } from '../../lib/mock/MockEventBus';
-import { ADMIN_BOARD, coaches } from '../../lib/types';
+import { ADMIN_BOARD, coaches, HUES } from '../../lib/types';
 import { CHANGE_FIELD_LABELS, type ChangeField } from '../members/MembersApi';
 
 /** As tasks_task stores it: the club stage (null = the first of its phase), the parent and the tasks it waits for by id. */
@@ -103,7 +102,7 @@ export class MockTasks {
 
   /** server: tasks_stage, seeded by V158 */
   readonly stages = new MockTable<StoredStage[]>('task-stages', () => [
-    { key: 'OPEN', label: 'Offen', hue: 'red', phase: 'OPEN', sort: 10, archived: false },
+    { key: 'OPEN', label: 'Offen', hue: 'gray', phase: 'OPEN', sort: 10, archived: false },
     { key: 'IN_PROGRESS', label: 'In Arbeit', hue: 'yellow', phase: 'IN_PROGRESS', sort: 20, archived: false },
     { key: 'DONE', label: 'Erledigt', hue: 'green', phase: 'DONE', sort: 30, archived: false },
   ]);

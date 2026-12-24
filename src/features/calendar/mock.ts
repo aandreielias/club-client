@@ -10,9 +10,8 @@ import { MockServer, mockServer, type MockRequest } from '../../lib/mock/MockSer
 import { MockTable } from '../../lib/mock/MockTable';
 import { ZonedClock, type LocalDate } from '../../lib/time/ZonedClock';
 import { repeatAt, type Rhythm } from '../../lib/time/repeat';
-import { ADMIN_BOARD, coaches, type Member } from '../../lib/types';
+import { ADMIN_BOARD, coaches, HUES, type Member } from '../../lib/types';
 import {
-  HUES,
   SEEDED_APPOINTMENT_TYPES,
   type Absence,
   type AppointmentTypeInfo,

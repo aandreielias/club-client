@@ -79,9 +79,9 @@
     flex-direction: column;
     width: 300px;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     background: var(--color-elevated);
-    box-shadow: var(--color-shadow-window);
+    box-shadow: var(--color-shadow-popover);
     font-size: var(--font-size-small);
   }
   .dev header {

@@ -103,12 +103,12 @@
     position: relative;
     display: grid;
     align-content: start;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
     grid-column: 1;
     margin: 0;
     padding: var(--space-xs) var(--space-sm);
     border: 1px solid var(--color-accent);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-accent-soft);
     color: var(--color-accent);
     font-size: var(--font-size-base);
@@ -156,9 +156,9 @@
   }
   .team {
     margin: 0 0 var(--space-xs);
-    padding: var(--space-xxs) var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-bold);
@@ -177,10 +177,10 @@
   .card {
     display: grid;
     align-content: start;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
     padding: var(--space-xs) var(--space-sm);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
     transition:
       border-color var(--motion-fast) var(--motion-easing),
@@ -188,7 +188,7 @@
   }
   .card.marked {
     border-color: var(--color-accent);
-    box-shadow: var(--color-shadow-raised);
+    box-shadow: var(--color-ring);
   }
   .card.inactive {
     border-style: dashed;
@@ -211,7 +211,7 @@
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
   }
   :global([data-layout='compact']) .layers {
     grid-template-columns: minmax(0, 1fr);

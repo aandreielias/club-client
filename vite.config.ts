@@ -55,5 +55,5 @@ export default defineConfig(({ mode }) => ({
   // MapLibre's worker is a module (src/ui/LocationMap.svelte loads it by URL).
   worker: { format: 'es' },
   // the mock-server flows take ~1 s locally and several on CI runners
-  test: { include: ['src/**/*.test.ts'], testTimeout: 20_000 },
+  test: { include: ['src/**/*.test.ts'], testTimeout: 20_000, css: { include: [/\.css/] } },
 }));

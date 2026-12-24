@@ -32,8 +32,7 @@ export const tasksFeature: Feature = {
   },
   actions: { task: taskActions, 'task-stage': taskStageActions, 'task-label': taskLabelActions },
   calendar: {
-    TASK: (item) => ({ hue: item.inactive ? 'green' : 'orange', label: 'Fällig' }),
-    FOLLOW_UP: (item) => ({ hue: item.inactive ? 'green' : 'brown', label: 'Fällig (aus Sitzung)' }),
+    TASK: (item) => ({ hue: item.inactive ? 'gray' : 'yellow', label: 'Fällig' }),
   },
   messages: TASK_MESSAGES,
   start: (guest) => {

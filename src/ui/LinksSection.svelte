@@ -248,7 +248,7 @@
   li.need {
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: start;
-    padding: var(--space-xxs) 0;
+    padding: var(--space-xs) 0;
   }
   li.need .name {
     align-self: center;
@@ -274,6 +274,6 @@
     max-width: var(--layout-field-width);
   }
   .drop {
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
   }
 </style>

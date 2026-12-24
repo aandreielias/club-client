@@ -74,8 +74,8 @@
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-xxs);
-    padding: 0 var(--space-xxs) 0 var(--space-sm);
+    gap: var(--space-xs);
+    padding: 0 var(--space-xs) 0 var(--space-sm);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-full);
     background: var(--color-surface);

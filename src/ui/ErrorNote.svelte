@@ -17,12 +17,12 @@
     gap: var(--space-sm);
     margin: 0;
     padding: var(--space-sm) var(--space-md);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-tag-red-bg);
     color: var(--color-tag-red-text);
     animation: rise var(--motion-base) var(--motion-easing);
   }
   .error :global(.icon) {
-    margin-top: 3px;
+    margin-top: var(--space-xs);
   }
 </style>

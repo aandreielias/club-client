@@ -62,7 +62,7 @@
 <style>
   .kind {
     display: grid;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
     padding-block: var(--space-xs);
     white-space: normal;
   }

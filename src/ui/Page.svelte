@@ -83,7 +83,7 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    margin-left: -4px;
+    margin-left: calc(-1 * var(--space-xs));
     justify-self: start;
     font-size: var(--font-size-small);
     text-decoration: none;

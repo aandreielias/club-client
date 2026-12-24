@@ -49,9 +49,9 @@
     position: fixed;
     inset: auto;
     margin: 0;
-    padding: 4px var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-text);
     color: var(--color-background);
     box-shadow: var(--color-shadow-popover);

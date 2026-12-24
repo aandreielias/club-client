@@ -46,7 +46,7 @@
 <style>
   .field {
     display: grid;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
   }
   .label {
     font-size: var(--font-size-small);
@@ -56,12 +56,12 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
   }
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
     padding-left: var(--space-sm);
     border-radius: var(--radius-full);
     background: var(--color-hover);

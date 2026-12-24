@@ -39,10 +39,10 @@
     width: min(var(--layout-narrow-width), calc(100vw - 2 * var(--space-lg)));
     padding: var(--space-xl);
     border: 0;
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     background: var(--color-elevated);
     color: var(--color-text);
-    box-shadow: var(--color-shadow-window);
+    box-shadow: var(--color-shadow-popover);
   }
   dialog.wide {
     width: min(var(--layout-readable-width), calc(100vw - 2 * var(--space-lg)));
@@ -74,7 +74,7 @@
     padding: 0;
     border: 0;
     color: var(--color-text);
-    font-size: var(--font-size-h2);
+    font-size: var(--font-size-section);
     letter-spacing: -0.015em;
   }
 </style>

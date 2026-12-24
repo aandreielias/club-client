@@ -8,15 +8,15 @@ describe('ThemeService', () => {
   const css = new ThemeService(settings.theme, settings.compactBelowPx).css();
 
   it('emits one custom property per token', () => {
-    expect(css).toContain(`--radius-md: ${settings.theme.radius.md};`);
-    expect(css).toContain(`--font-size-h1: ${settings.theme.font.sizeH1};`);
+    expect(css).toContain(`--radius-sm: ${settings.theme.radius.sm};`);
+    expect(css).toContain(`--font-size-title: ${settings.theme.font.sizeTitle};`);
     expect(css).toContain(`--layout-sidebar-width: ${settings.theme.layout.sidebarWidth};`);
     expect(css).toContain(`--color-text-muted: ${settings.theme.colors.light.textMuted};`);
   });
 
   it('gives a container the tokens and one palette (brand preview)', () => {
     const dark = ThemeService.vars(settings.theme, true);
-    expect(dark).toContain(`--radius-md: ${settings.theme.radius.md};`);
+    expect(dark).toContain(`--radius-sm: ${settings.theme.radius.sm};`);
     expect(dark).toContain(`--color-background: ${settings.theme.colors.dark.background};`);
     expect(dark).not.toContain(`--color-background: ${settings.theme.colors.light.background};`);
   });
@@ -77,7 +77,7 @@ describe('ThemeService brand', () => {
   it('sets the heading font, capitals and radii', () => {
     expect(branded.font.display).toContain('Anton');
     expect(branded.font).toMatchObject({ displayTransform: 'uppercase', displayWeight: '400' });
-    expect(branded.radius).toMatchObject({ sm: '4px', md: '5px', lg: '8px' });
+    expect(branded.radius).toMatchObject({ sm: '4px', lg: '8px' });
   });
 
   it('starts with the brand remembered from the last visit, unless it is unusable', () => {

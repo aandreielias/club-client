@@ -383,7 +383,7 @@
   }
   .check-in {
     padding: var(--space-sm) var(--space-md);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-accent-soft);
   }
   .filter {

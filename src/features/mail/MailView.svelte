@@ -125,7 +125,7 @@
   .ref {
     display: inline-flex;
     align-items: baseline;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
   }
   .html {
     overflow-wrap: anywhere;
@@ -137,7 +137,7 @@
     color: var(--color-text-muted);
   }
   .html :global(a[data-ref='visible']) {
-    padding: 0 var(--space-xxs);
+    padding: 0 var(--space-xs);
     border-radius: var(--radius-sm);
     background: var(--color-accent-soft);
     color: inherit;

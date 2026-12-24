@@ -70,13 +70,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--space-xs);
     min-height: var(--control-height);
     padding: 0 var(--control-padding-x);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-elevated);
-    box-shadow: var(--color-shadow-raised);
+    box-shadow: var(--color-ring);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-medium);
     line-height: 1.3;

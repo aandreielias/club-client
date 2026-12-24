@@ -413,7 +413,7 @@
     place-items: center;
     width: 22px;
     height: 22px;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-accent);
     color: var(--color-on-accent);
     font-size: var(--font-size-small);
@@ -446,7 +446,7 @@
     white-space: nowrap;
   }
   .search {
-    padding: 0 var(--space-xxs) var(--space-md);
+    padding: 0 var(--space-xs) var(--space-md);
   }
   .back {
     margin-bottom: var(--space-sm);
@@ -474,7 +474,7 @@
   .indicator {
     position: absolute;
     inset: 0 0 auto;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-selected);
     pointer-events: none;
     transition:
@@ -495,12 +495,12 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-sm);
     width: 100%;
     min-height: 30px;
     padding: 0 var(--space-sm);
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: none;
     color: var(--color-text-muted);
     font-weight: var(--font-weight-medium);
@@ -540,7 +540,7 @@
   }
   .badge {
     min-width: 18px;
-    padding: 0 5px;
+    padding: 0 var(--space-xs);
     border-radius: var(--radius-full);
     background: var(--color-accent);
     color: var(--color-on-accent);
@@ -585,7 +585,7 @@
   .user {
     display: flex;
     align-items: center;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
     margin-top: var(--space-sm);
     padding-top: var(--space-sm);
     border-top: 1px solid var(--color-border);
@@ -610,7 +610,7 @@
     border-radius: 50%;
     background: var(--color-selected);
     color: var(--color-text-muted);
-    font-size: 10.5px;
+    font-size: var(--font-size-tiny);
     font-weight: var(--font-weight-bold);
   }
   .icon-button {
@@ -619,7 +619,7 @@
     width: 28px;
     height: 28px;
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: none;
     color: var(--color-text-muted);
     cursor: pointer;
@@ -672,7 +672,7 @@
     right: 2px;
     min-width: 16px;
     line-height: 16px;
-    font-size: 10px;
+    font-size: var(--font-size-tiny);
   }
   /* The group arrow sits at the edge, so the icon stays centred like the other rows. */
   :global(:root:not([data-layout='compact'])) .collapsed .chevron {
@@ -722,7 +722,7 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-elevated);
-    box-shadow: var(--color-shadow-raised);
+    box-shadow: var(--color-ring);
   }
   /* Bridges the gap to the group row, so the pointer can cross it without closing the flyout. */
   .flyout::before {
@@ -731,7 +731,7 @@
     inset: 0 100% 0 calc(-1 * var(--space-sm) - 1px);
   }
   .flyout-title {
-    padding: var(--space-xxs) var(--space-sm) var(--space-xs);
+    padding: var(--space-xs) var(--space-sm) var(--space-xs);
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-medium);
@@ -778,7 +778,7 @@
   }
   :global([data-layout='compact']) nav.open {
     translate: 0 0;
-    box-shadow: var(--color-shadow-window);
+    box-shadow: var(--color-shadow-popover);
   }
   :global([data-layout='compact']) .scrim {
     display: block;
@@ -805,9 +805,9 @@
     height: 34px;
     padding: 0 var(--space-sm);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-elevated);
-    box-shadow: var(--color-shadow-raised);
+    box-shadow: var(--color-ring);
     cursor: pointer;
   }
 </style>

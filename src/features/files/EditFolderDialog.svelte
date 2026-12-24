@@ -142,7 +142,7 @@
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
     color: var(--color-text-muted);
     font-size: var(--font-size-small);

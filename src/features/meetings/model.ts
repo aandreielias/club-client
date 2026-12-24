@@ -22,7 +22,7 @@ export const STATUS_TONES: Readonly<Record<MeetingStatus, Hue>> = {
   INVITED: 'blue',
   OPEN: 'green',
   CLOSED: 'brown',
-  CANCELLED: 'red',
+  CANCELLED: 'gray',
 };
 
 /**

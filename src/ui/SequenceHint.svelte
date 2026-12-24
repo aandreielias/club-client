@@ -29,7 +29,7 @@
     gap: var(--space-xs);
     max-width: 320px;
     padding: var(--space-sm) var(--space-md);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-background);
     box-shadow: var(--color-shadow-popover);
     font-size: var(--font-size-small);

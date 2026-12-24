@@ -40,9 +40,9 @@
     aspect-ratio: 16 / 9;
     padding: 6% 8%;
     overflow: hidden;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-elevated);
-    box-shadow: var(--color-shadow-raised);
+    box-shadow: var(--color-ring);
   }
   .number {
     position: absolute;
@@ -52,7 +52,7 @@
   }
   h3 {
     margin-bottom: var(--space-md);
-    font-size: var(--font-size-h1);
+    font-size: var(--font-size-title);
   }
   ul {
     display: grid;

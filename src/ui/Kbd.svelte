@@ -25,7 +25,7 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 3px;
+    gap: var(--space-xs);
     white-space: nowrap;
   }
   kbd {
@@ -33,7 +33,7 @@
     place-items: center;
     min-width: 20px;
     height: 20px;
-    padding: 0 5px;
+    padding: 0 var(--space-xs);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     background: var(--color-elevated);

@@ -221,9 +221,9 @@
   .editor {
     display: grid;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background-color: var(--color-field);
-    box-shadow: var(--color-shadow-raised);
+    box-shadow: var(--color-ring);
     transition:
       border-color var(--motion-fast),
       box-shadow var(--motion-fast);
@@ -233,20 +233,20 @@
   }
   .editor:focus-within {
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    box-shadow: var(--ring-focus);
   }
   .toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-xxs);
-    padding: var(--space-xxs);
+    gap: var(--space-xs);
+    padding: var(--space-xs);
     border-bottom: 1px solid var(--color-border);
   }
   .divider {
     width: 1px;
     height: 1.25rem;
-    margin: 0 var(--space-xxs);
+    margin: 0 var(--space-xs);
     background: var(--color-border);
   }
   .area :global(.rich-text) {
@@ -275,7 +275,7 @@
     pointer-events: none;
   }
   .area :global(.record-ref) {
-    padding: 0 var(--space-xxs);
+    padding: 0 var(--space-xs);
     border-radius: var(--radius-sm);
     background: var(--color-accent-soft);
     color: inherit;

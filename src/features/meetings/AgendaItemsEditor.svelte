@@ -114,7 +114,7 @@
   .item {
     padding: var(--space-sm);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
   }
   .item.beschluss {
     border-color: var(--color-accent);
@@ -132,11 +132,11 @@
     color: var(--color-text-muted);
   }
   .body {
-    padding-left: 1.6rem;
+    padding-left: var(--space-xl);
   }
   .due {
     display: grid;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
   }
   p {
     margin: 0;

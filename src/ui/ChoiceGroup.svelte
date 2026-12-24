@@ -102,16 +102,16 @@
     margin: 0;
     padding: 2px;
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-hover);
   }
   .pill {
     position: absolute;
     top: 0;
     left: 0;
-    border-radius: calc(var(--radius-md) - 2px);
+    border-radius: calc(var(--radius-sm) - 2px);
     background: var(--color-elevated);
-    box-shadow: var(--color-shadow-raised);
+    box-shadow: var(--color-ring);
   }
   .pill.glide {
     transition:
@@ -123,10 +123,10 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-xs);
     min-height: calc(var(--control-height) - 4px);
     padding: 0 var(--control-padding-x);
-    border-radius: calc(var(--radius-md) - 2px);
+    border-radius: calc(var(--radius-sm) - 2px);
     color: var(--color-text-muted);
     font-weight: var(--font-weight-medium);
     cursor: pointer;

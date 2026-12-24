@@ -84,7 +84,7 @@
   .note,
   .card {
     margin: 0;
-    padding-left: 1.6rem;
+    padding-left: var(--space-xl);
   }
   .text {
     white-space: pre-line;

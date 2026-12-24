@@ -186,7 +186,7 @@
     min-height: var(--control-height);
     padding: 0 var(--space-sm);
     overflow: hidden;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     font-size: var(--font-size-base);
     text-overflow: ellipsis;
     white-space: nowrap;

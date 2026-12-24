@@ -201,7 +201,7 @@ export function isDueSoon(task: Task, hours: number, now: Date): boolean {
 
 export const statusLabel = (status: TaskStatus): string => TASK_STATUSES.find((s) => s.value === status)?.label ?? status;
 
-const STATUS_HUES: Readonly<Record<TaskStatus, Hue>> = { OPEN: 'red', IN_PROGRESS: 'yellow', DONE: 'green' };
+const STATUS_HUES: Readonly<Record<TaskStatus, Hue>> = { OPEN: 'gray', IN_PROGRESS: 'green', DONE: 'gray' };
 
 export const statusHue = (status: TaskStatus): Hue => STATUS_HUES[status];
 

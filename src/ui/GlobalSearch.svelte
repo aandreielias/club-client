@@ -80,6 +80,6 @@
   }
   .search {
     width: 100%;
-    padding-left: 28px !important;
+    padding-left: calc(var(--space-xl) + var(--space-xs)) !important;
   }
 </style>

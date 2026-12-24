@@ -5,7 +5,8 @@
   import Field from '../../ui/Field.svelte';
   import Select from '../../ui/Select.svelte';
   import ColorSwatches from '../../ui/ColorSwatches.svelte';
-  import { HUES, HUE_LABELS, type AppointmentTypeInput, type ExpectAnswers } from './model';
+  import { HUE_OPTIONS } from '../../lib/types';
+  import type { AppointmentTypeInput, ExpectAnswers } from './model';
 
   /** Form of an appointment type: name, colour, car pools, cabins, result and plan blocks, defaults and answer rules. */
   let {
@@ -21,8 +22,6 @@
     oncancel: () => void;
     onsubmit: () => void;
   } = $props();
-
-  const HUE_OPTIONS = HUES.map((h) => ({ value: h, label: HUE_LABELS[h], hue: h }));
   const EXPECT_OPTIONS: readonly { value: ExpectAnswers; label: string }[] = [
     { value: 'TEAM', label: 'Die Mannschaft' },
     { value: 'CLUB', label: 'Alle Mitglieder (vereinsweite Termine)' },

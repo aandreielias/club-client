@@ -1,7 +1,23 @@
 // Mirrors of club-server DTOs shared by several features. Feature-only DTOs live in the feature's model.ts.
 
 /** Hues of the tag palette (settings.theme.colors.*.tag*); used for statuses, types and calendar entries. */
-export type Hue = 'gray' | 'brown' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'red';
+export type Hue = 'gray' | 'brown' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'pink' | 'red';
+
+/** Every hue in palette order (server: the hue CHECK of the club-defined types). */
+export const HUES: readonly Hue[] = ['gray', 'brown', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'red'];
+export const HUE_LABELS: Readonly<Record<Hue, string>> = {
+  gray: 'Grau',
+  brown: 'Braun',
+  orange: 'Orange',
+  yellow: 'Gelb',
+  green: 'Grün',
+  blue: 'Blau',
+  purple: 'Lila',
+  pink: 'Rosa',
+  red: 'Rot',
+};
+/** Colour choices of club-defined types (ColorSwatches). */
+export const HUE_OPTIONS = HUES.map((h) => ({ value: h, label: HUE_LABELS[h], hue: h }));
 
 /** GUEST: temporary account of a visiting tournament team; sees only that tournament. */
 export type Role = 'ADMIN' | 'BOARD' | 'COACH' | 'PLAYER' | 'PARENT' | 'VOLUNTEER' | 'GUEST';
@@ -41,19 +57,6 @@ export const ROLE_LABELS: Readonly<Record<Role, string>> = {
   VOLUNTEER: 'Helfer:in',
   GUEST: 'Gast',
 };
-
-const ROLE_HUES: Readonly<Record<Role, Hue>> = {
-  ADMIN: 'red',
-  BOARD: 'purple',
-  COACH: 'blue',
-  PLAYER: 'green',
-  PARENT: 'orange',
-  VOLUNTEER: 'brown',
-  GUEST: 'gray',
-};
-
-/** Tag colour of a club role. */
-export const roleHue = (role: Role): Hue => ROLE_HUES[role];
 
 /** Key of a club-defined membership kind (server: members_membership_kind); seeded ORDINARY, EXTRAORDINARY. */
 export type MembershipType = string;

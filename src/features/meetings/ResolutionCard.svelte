@@ -304,7 +304,7 @@
   }
   .hands label {
     display: grid;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
     font-size: var(--font-size-small);
   }
   .hands input {

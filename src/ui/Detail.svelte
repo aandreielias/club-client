@@ -35,7 +35,7 @@
   }
   h1 {
     margin: 0;
-    font-size: var(--font-size-h1);
+    font-size: var(--font-size-title);
     overflow-wrap: anywhere;
   }
   .actions {

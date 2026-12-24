@@ -14,7 +14,7 @@
   import ColorSwatches from '../../ui/ColorSwatches.svelte';
   import Field from '../../ui/Field.svelte';
   import Tag from '../../ui/Tag.svelte';
-  import { HUES, HUE_LABELS } from '../calendar/model';
+  import { HUE_OPTIONS } from '../../lib/types';
   import { statusLabel, TASK_STATUSES, type TaskStageInput } from './model';
   import { taskLabelActions, taskStageActions } from './actions';
   import { taskLabels, taskStages, tasksApi } from './services';
@@ -47,7 +47,6 @@
   const phase = $derived(stage && entry ? taskStages.get(entry.key)?.phase : undefined);
   view.title(() => (isNew ? undefined : entry?.label));
   const blank = $state<TaskStageInput>({ label: '', hue: 'blue', phase: 'IN_PROGRESS', sort: 100, archived: false });
-  const HUE_OPTIONS = HUES.map((h) => ({ value: h, label: HUE_LABELS[h], hue: h }));
   const form = $derived(isNew ? blank : edit.form);
   let submitted = $state(false);
   const check = {

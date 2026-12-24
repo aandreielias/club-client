@@ -82,7 +82,7 @@
     align-items: center;
     gap: var(--space-sm);
     min-height: var(--control-height);
-    padding: var(--space-xxs) 0;
+    padding: var(--space-xs) 0;
   }
   .home {
     text-align: right;
@@ -108,7 +108,7 @@
   }
   .sets {
     grid-column: 1 / -1;
-    margin-top: calc(-1 * var(--space-xxs));
+    margin-top: calc(-1 * var(--space-xs));
     text-align: center;
     font-variant-numeric: tabular-nums;
   }

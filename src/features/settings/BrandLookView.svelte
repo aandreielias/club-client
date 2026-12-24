@@ -113,7 +113,7 @@
       <div class="row">
         <Tag tone="success">Zugesagt</Tag>
         <Tag tone="warning">Vielleicht</Tag>
-        <Tag tone="danger">Abgesagt</Tag>
+        <Tag>Abgesagt</Tag>
         <Tag>Training</Tag>
       </div>
       <ChoiceGroup
@@ -178,7 +178,7 @@
   .nav {
     display: grid;
     align-content: start;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
     padding: var(--space-sm);
     background: var(--color-surface);
     color: var(--color-text-muted);
@@ -186,7 +186,7 @@
   .entry {
     position: relative;
     padding: var(--space-xs) var(--space-sm);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     cursor: default;
   }
   .entry:hover,

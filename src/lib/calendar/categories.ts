@@ -15,13 +15,15 @@ export interface CategoryInfo {
 /** In the order of the filter chips. */
 export const CATEGORIES: readonly CategoryInfo[] = [
   { id: 'APPOINTMENT', label: 'Termine', hue: 'blue', icon: 'calendar' },
-  { id: 'TASK', label: 'Aufgaben', hue: 'orange', icon: 'tasks' },
-  { id: 'FOLLOW_UP', label: 'Aus Sitzungen', hue: 'brown', icon: 'tasks' },
+  { id: 'TASK', label: 'Aufgaben', hue: 'yellow', icon: 'tasks' },
   { id: 'MEETING', label: 'Sitzungen', hue: 'purple', icon: 'meetings' },
-  { id: 'TOURNAMENT', label: 'Turniere', hue: 'yellow', icon: 'trophy' },
+  { id: 'TOURNAMENT', label: 'Turniere', hue: 'orange', icon: 'trophy' },
   { id: 'ABSENCE', label: 'Abwesenheiten', hue: 'gray', icon: 'account' },
-  { id: 'BIRTHDAY', label: 'Geburtstage', hue: 'green', icon: 'members' },
+  { id: 'BIRTHDAY', label: 'Geburtstage', hue: 'pink', icon: 'members' },
   { id: 'HOLIDAY', label: 'Ferien', hue: 'gray', icon: 'calendar' },
 ];
 
-export const categoryInfo = (id: CalendarCategory): CategoryInfo => CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0];
+/** Tasks of meetings and resolutions (FOLLOW_UP) are tasks like any other; their origin shows on the task. */
+export const categoryGroup = (id: CalendarCategory): CalendarCategory => (id === 'FOLLOW_UP' ? 'TASK' : id);
+
+export const categoryInfo = (id: CalendarCategory): CategoryInfo => CATEGORIES.find((c) => c.id === categoryGroup(id)) ?? CATEGORIES[0];

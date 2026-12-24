@@ -72,7 +72,7 @@
     gap: var(--space-sm);
     padding: var(--space-sm) var(--space-md);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
     box-shadow: var(--color-shadow-popover);
   }

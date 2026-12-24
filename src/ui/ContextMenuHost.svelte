@@ -166,7 +166,7 @@
     gap: var(--space-sm);
     min-height: var(--control-height);
     padding: 0 var(--space-sm);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     white-space: nowrap;
     cursor: pointer;
     transition: background var(--motion-fast);

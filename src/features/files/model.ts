@@ -1,4 +1,4 @@
-import type { Hue, Role } from '../../lib/types';
+import { HUE_LABELS, type Hue, type Role } from '../../lib/types';
 
 // Mirrors of the club-server files DTOs.
 
@@ -141,16 +141,9 @@ export const FOLDER_SCOPES: readonly { value: FolderScope; label: string; hint: 
 
 export const scopeLabel = (scope: FolderScope): string => FOLDER_SCOPES.find((s) => s.value === scope)?.label ?? scope;
 
-export const FOLDER_COLORS: readonly { value: FolderColor; label: string; hue: Hue }[] = [
-  { value: 'GRAY', label: 'Grau', hue: 'gray' },
-  { value: 'BROWN', label: 'Braun', hue: 'brown' },
-  { value: 'ORANGE', label: 'Orange', hue: 'orange' },
-  { value: 'YELLOW', label: 'Gelb', hue: 'yellow' },
-  { value: 'GREEN', label: 'Grün', hue: 'green' },
-  { value: 'BLUE', label: 'Blau', hue: 'blue' },
-  { value: 'PURPLE', label: 'Lila', hue: 'purple' },
-  { value: 'RED', label: 'Rot', hue: 'red' },
-];
+export const FOLDER_COLORS: readonly { value: FolderColor; label: string; hue: Hue }[] = (
+  ['GRAY', 'BROWN', 'ORANGE', 'YELLOW', 'GREEN', 'BLUE', 'PURPLE', 'RED'] as const
+).map((value) => ({ value, label: HUE_LABELS[value.toLowerCase() as Hue], hue: value.toLowerCase() as Hue }));
 
 export const colorHue = (color: FolderColor | null): Hue | null => FOLDER_COLORS.find((c) => c.value === color)?.hue ?? null;
 

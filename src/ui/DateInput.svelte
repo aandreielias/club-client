@@ -371,7 +371,7 @@
   .year,
   .link {
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: transparent;
     color: inherit;
     cursor: pointer;
@@ -405,7 +405,7 @@
   .year:focus-visible,
   .link:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    box-shadow: var(--ring-focus);
   }
 
   .grid {

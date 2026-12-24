@@ -156,7 +156,7 @@
     min-height: var(--layout-row-height);
     padding: var(--space-xs) var(--space-sm);
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: none;
     color: inherit;
     text-align: left;

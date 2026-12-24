@@ -1,7 +1,7 @@
 import type { ApiClient } from '../http/ApiClient';
 import type { Hue } from '../types';
 import type { WindowTarget } from '../window/WindowService.svelte';
-import { CATEGORIES, categoryInfo, type CalendarCategory, type CategoryInfo } from './categories';
+import { CATEGORIES, categoryGroup, categoryInfo, type CalendarCategory, type CategoryInfo } from './categories';
 
 /** One calendar item as the server sends it (server: platform.CalendarItems.CalendarItem). */
 export interface CalendarItem {
@@ -88,7 +88,7 @@ export class CalendarSources {
     const answerOf = new Map<string, 'YES' | 'NO' | 'MAYBE'>();
     for (const a of answers) if (!answerOf.has(a.appointmentId) || a.status === 'YES') answerOf.set(a.appointmentId, a.status);
     return items
-      .filter((i) => !enabled || enabled.has(i.category))
+      .filter((i) => !enabled || enabled.has(categoryGroup(i.category)))
       .map((i) => ({ ...this.entry(i), answer: i.kind === 'appointment' ? (answerOf.get(i.id) ?? null) : null }))
       .sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
   }
@@ -118,7 +118,7 @@ export class CalendarSources {
     const page = item.kind in PAGES ? PAGES[item.kind] : undefined;
     return {
       key: `${item.category}:${item.kind}:${item.id}:${item.start}`,
-      source: item.category,
+      source: categoryGroup(item.category),
       title: item.title,
       start: item.start,
       end: item.end,
@@ -132,7 +132,7 @@ export class CalendarSources {
       item: { kind: item.kind, id: item.id },
       movable: item.movable,
       resizable: item.resizable,
-      ...this.#styles.get(item.category)?.(item),
+      ...this.#styles.get(categoryGroup(item.category))?.(item),
     };
   }
 }

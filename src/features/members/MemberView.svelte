@@ -9,7 +9,7 @@
   import { useRecordActions } from '../../lib/actions/useRecordActions.svelte';
   import RecordActionButtons from '../../ui/RecordActionButtons.svelte';
   import { memberActions } from './actions';
-  import { displayName, ROLE_LABELS, roleHue, type Member, type Role } from '../../lib/types';
+  import { displayName, ROLE_LABELS, type Member, type Role } from '../../lib/types';
   import AsyncView from '../../ui/AsyncView.svelte';
   import Button from '../../ui/Button.svelte';
   import ErrorNote from '../../ui/ErrorNote.svelte';
@@ -89,9 +89,9 @@
         <RecordActionButtons actions={act} />
       {/snippet}
       {#snippet meta()}
-        {#if !member.active}<Tag tone="red">Inaktiv</Tag>{:else if !member.login}<Tag>Ohne Login</Tag>{:else if invited}<Tag>Eingeladen</Tag>{/if}
+        {#if !member.active}<Tag>Inaktiv</Tag>{:else if !member.login}<Tag>Ohne Login</Tag>{:else if invited}<Tag>Eingeladen</Tag>{/if}
         {#if member.membershipTypes.includes(HONORARY)}<Tag tone="yellow">{membershipKinds.label(HONORARY)}</Tag>{/if}
-        {#each member.roles as role (role)}<Tag tone={roleHue(role)}>{ROLE_LABELS[role]}</Tag>{/each}
+        {#each member.roles as role (role)}<Tag>{ROLE_LABELS[role]}</Tag>{/each}
       {/snippet}
 
       {#if editing}

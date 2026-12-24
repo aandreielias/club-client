@@ -161,7 +161,7 @@
       {#snippet meta()}
         {#if !edit.form}
           <Tag tone={appointmentTypes.hue(appointment.type)}>{appointmentTypes.label(appointment.type)}</Tag>
-          {#if appointment.cancelled}<Tag tone="red">Abgesagt</Tag>{/if}
+          {#if appointment.cancelled}<Tag>Abgesagt</Tag>{/if}
           {#if appointment.seriesId}<Tag tone="gray">Serie</Tag>{/if}
         {/if}
       {/snippet}
@@ -303,6 +303,6 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
   }
 </style>

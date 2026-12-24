@@ -179,7 +179,7 @@
     place-items: center;
     max-height: 70vh;
     overflow: hidden;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
   }
   .image :global(img) {

@@ -107,7 +107,7 @@
     gap: var(--space-xs);
     width: 100%;
     min-width: 0;
-    padding: 1px 6px;
+    padding: 1px var(--space-xs);
     border: 0;
     border-radius: var(--radius-sm);
     background: var(--chip-bg);
@@ -137,7 +137,7 @@
   .handle::after {
     content: '';
     position: absolute;
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-sm);
     background: var(--chip-text);
   }
   .handle.days {

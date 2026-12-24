@@ -209,13 +209,13 @@
     height: var(--control-height);
     padding: 0 calc(var(--control-padding-x) + 14px) 0 var(--control-padding-x);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     /* Caret from two gradients, as in the base stylesheet: no icon asset. */
     background:
       linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%) right calc(var(--control-padding-x) + 4px) center / 4px 4px no-repeat,
       linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%) right var(--control-padding-x) center / 4px 4px no-repeat,
       var(--color-elevated);
-    box-shadow: var(--color-shadow-raised);
+    box-shadow: var(--color-ring);
     color: var(--color-text);
     font-size: var(--font-size-base);
     line-height: 1.3;
@@ -239,7 +239,7 @@
   .trigger:focus-visible {
     outline: none;
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    box-shadow: var(--ring-focus);
   }
   .trigger:disabled {
     color: var(--color-text-faint);
@@ -285,7 +285,7 @@
     gap: var(--space-sm);
     min-height: var(--control-height);
     padding: 0 var(--space-sm) 0 var(--space-xs);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     font-size: var(--font-size-base);
     white-space: nowrap;
     cursor: pointer;

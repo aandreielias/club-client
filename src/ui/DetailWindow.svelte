@@ -365,7 +365,7 @@
     flex-direction: column;
     overflow: hidden;
     background: var(--color-elevated);
-    box-shadow: var(--color-shadow-window);
+    box-shadow: var(--color-shadow-popover);
     outline: none;
     /* All placements set the same four properties, so moving between them animates. */
     transition:
@@ -397,7 +397,7 @@
     left: calc((100vw - var(--window-center-width)) / 2 + var(--cascade, 0px));
     width: var(--window-center-width);
     height: var(--window-center-height);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
   }
   .side {
     top: 0;
@@ -411,7 +411,7 @@
     left: var(--layout-sidebar-width);
     width: calc(100vw - var(--layout-sidebar-width));
     height: var(--window-bottom-height);
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
   /* A window docked at the side keeps the full height; the bottom one ends left of it. */
   :global(:root[data-window-side]:not([data-layout='compact'])) .bottom {

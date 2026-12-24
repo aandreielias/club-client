@@ -129,7 +129,7 @@
   }
   .month {
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     overflow: hidden;
   }
   .head,
@@ -200,7 +200,7 @@
     height: 22px;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: none;
     color: var(--color-text-muted);
     cursor: pointer;
@@ -228,7 +228,7 @@
     padding-top: calc(var(--lanes) * var(--bar-height));
   }
   .more {
-    padding: 0 6px;
+    padding: 0 var(--space-xs);
     border: 0;
     background: none;
     color: var(--color-text-muted);
@@ -260,7 +260,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 3px;
+    gap: var(--space-xs);
     padding-top: 0;
   }
   :global([data-layout='compact']) .entries :global(.chip) {

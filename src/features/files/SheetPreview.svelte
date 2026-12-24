@@ -61,7 +61,7 @@
   td {
     min-width: 4rem;
     max-width: 18rem;
-    padding: 4px var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
     overflow: hidden;
     border: 1px solid var(--color-border);
     text-align: left;

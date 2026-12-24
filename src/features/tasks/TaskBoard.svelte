@@ -184,7 +184,7 @@
     gap: var(--space-xs);
     padding: var(--space-sm);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     min-height: 6rem;
   }
   .column.lean {

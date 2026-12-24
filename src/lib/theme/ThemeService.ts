@@ -147,7 +147,7 @@ export class ThemeService {
         displayTransform: brand.headingCaps ? 'uppercase' : 'none',
         displayTracking: brand.headingCaps ? '0.02em' : theme.font.displayTracking,
       },
-      radius: { ...theme.radius, sm: px(small), md: px(Math.round(small + (large - small) / 3)), lg: px(large), xl: px(Math.round(large * 1.4)) },
+      radius: { ...theme.radius, sm: px(small), lg: px(large) },
     } as Settings['theme'];
   }
 

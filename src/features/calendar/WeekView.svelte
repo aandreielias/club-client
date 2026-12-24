@@ -133,7 +133,7 @@
     display: grid;
     grid-template-columns: 3.5rem repeat(7, minmax(0, 1fr));
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     overflow: hidden;
   }
   .corner,

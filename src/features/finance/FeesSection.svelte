@@ -171,7 +171,7 @@
     margin: 0;
     padding: var(--space-xs) var(--space-sm);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
   }
   label {
     display: grid;

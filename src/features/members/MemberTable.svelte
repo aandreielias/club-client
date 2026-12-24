@@ -2,7 +2,7 @@
   import { recordMenu } from '../../ui/contextMenu';
   import { bus, windows } from '../../lib/container';
   import { WINDOW_OPEN } from '../../channels';
-  import { ROLE_LABELS, roleHue } from '../../lib/types';
+  import { ROLE_LABELS } from '../../lib/types';
   import DataTable from '../../ui/DataTable.svelte';
   import type { EmptyAction } from '../../ui/Empty.svelte';
   import Tag from '../../ui/Tag.svelte';
@@ -46,10 +46,10 @@
   {#snippet cell(member, column)}
     {#if column.key === 'roles'}
       <span class="tags"
-        >{#each member.roles as role (role)}<Tag tone={roleHue(role)}>{ROLE_LABELS[role]}</Tag>{/each}</span
+        >{#each member.roles as role (role)}<Tag>{ROLE_LABELS[role]}</Tag>{/each}</span
       >
     {:else if column.key === 'status'}
-      <Tag tone={member.active ? 'green' : 'red'}>{member.active ? 'Aktiv' : 'Inaktiv'}</Tag>
+      <Tag tone={member.active ? 'green' : 'gray'}>{member.active ? 'Aktiv' : 'Inaktiv'}</Tag>
     {:else if column.key === 'email'}
       <span class="muted">{member.nameOnly ? '' : (member.email ?? 'ohne Login')}</span>
     {:else}

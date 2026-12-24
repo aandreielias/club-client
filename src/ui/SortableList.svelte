@@ -196,7 +196,7 @@
   }
   .row-item.dragging {
     z-index: 1;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     box-shadow: var(--color-shadow-popover);
     cursor: grabbing;
     transition: none;

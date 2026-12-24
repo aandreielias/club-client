@@ -4,7 +4,7 @@
   import { bus, session } from '../../lib/container';
   import { TOAST, WINDOW_OPEN } from '../../channels';
   import { Action } from '../../lib/state/Action.svelte';
-  import { ROLE_LABELS, roleHue } from '../../lib/types';
+  import { ROLE_LABELS } from '../../lib/types';
   import Button from '../../ui/Button.svelte';
   import LinkButton from '../../ui/LinkButton.svelte';
   import ErrorNote from '../../ui/ErrorNote.svelte';
@@ -76,7 +76,7 @@
     {@render changeable('BIRTH_DATE', member.birthDate ? session.format.date(member.birthDate) : '–')}
     <dt>Rollen</dt>
     <dd>
-      {#each member.roles as role (role)}<Tag tone={roleHue(role)}>{ROLE_LABELS[role]}</Tag>{/each}
+      {#each member.roles as role (role)}<Tag>{ROLE_LABELS[role]}</Tag>{/each}
     </dd>
     <dt>Teams</dt>
     <dd>

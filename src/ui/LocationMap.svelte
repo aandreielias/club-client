@@ -83,6 +83,6 @@
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
   }
   .map :global(.maplibregl-ctrl-attrib) {
-    font-size: 10px;
+    font-size: var(--font-size-tiny);
   }
 </style>

@@ -86,7 +86,7 @@ export const SEEDED_APPOINTMENT_TYPES: readonly AppointmentTypeInfo[] = [
   {
     key: 'MATCH',
     label: 'Spiel',
-    hue: 'red',
+    hue: 'green',
     rides: true,
     cabins: true,
     sort: 2,
@@ -100,7 +100,7 @@ export const SEEDED_APPOINTMENT_TYPES: readonly AppointmentTypeInfo[] = [
   {
     key: 'TOURNAMENT',
     label: 'Turnier',
-    hue: 'purple',
+    hue: 'orange',
     rides: true,
     cabins: true,
     sort: 3,
@@ -140,18 +140,6 @@ export const SEEDED_APPOINTMENT_TYPES: readonly AppointmentTypeInfo[] = [
     ...RULES,
   },
 ];
-
-export const HUES: readonly Hue[] = ['gray', 'brown', 'orange', 'yellow', 'green', 'blue', 'purple', 'red'];
-export const HUE_LABELS: Readonly<Record<Hue, string>> = {
-  gray: 'Grau',
-  brown: 'Braun',
-  orange: 'Orange',
-  yellow: 'Gelb',
-  green: 'Grün',
-  blue: 'Blau',
-  purple: 'Violett',
-  red: 'Rot',
-};
 
 export type ResponseStatus = 'YES' | 'NO' | 'MAYBE';
 

@@ -94,7 +94,7 @@
     min-height: 56px;
     padding: var(--space-md);
     border: 1px dashed var(--color-border-strong);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-field);
   }
   .capture:focus-visible {

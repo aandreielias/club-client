@@ -183,7 +183,7 @@
     height: var(--meeting-height);
     display: grid;
     place-items: center;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-accent);
     color: var(--color-on-accent);
     font-size: var(--font-size-small);
@@ -229,12 +229,12 @@
   .invite .dot {
     border-color: var(--color-warning);
     transform: rotate(45deg);
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-sm);
   }
   .selected .dot,
   .marker:focus-visible .dot {
     background: var(--color-accent);
-    box-shadow: 0 0 0 4px var(--color-accent-soft);
+    box-shadow: var(--ring-focus);
   }
   .invite:focus-visible .dot {
     background: var(--color-warning);

@@ -32,7 +32,7 @@
     width: min(var(--layout-narrow-width), 100%);
     padding: var(--space-xl);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     background: var(--color-elevated);
     box-shadow: var(--color-shadow-popover);
   }
@@ -47,6 +47,6 @@
   }
   h1 {
     margin-bottom: var(--space-lg);
-    font-size: var(--font-size-h1);
+    font-size: var(--font-size-title);
   }
 </style>

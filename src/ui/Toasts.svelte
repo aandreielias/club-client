@@ -61,7 +61,7 @@
   .action {
     padding: 2px var(--space-sm);
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-accent-soft);
     color: var(--color-accent);
     font: inherit;
@@ -78,7 +78,7 @@
     width: 26px;
     height: 26px;
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: none;
     color: var(--color-text-faint);
     cursor: pointer;

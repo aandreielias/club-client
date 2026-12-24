@@ -94,7 +94,7 @@
     min-height: 30px;
     padding: 0 var(--space-sm);
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: none;
     color: var(--color-text-muted);
     font-weight: var(--font-weight-medium);

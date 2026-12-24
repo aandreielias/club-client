@@ -47,7 +47,7 @@
     display: grid;
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-background);
     color: inherit;
     text-decoration: none;

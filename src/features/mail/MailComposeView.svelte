@@ -236,7 +236,7 @@
   }
   .text {
     display: grid;
-    gap: var(--space-xxs);
+    gap: var(--space-xs);
   }
   .footer {
     align-items: center;

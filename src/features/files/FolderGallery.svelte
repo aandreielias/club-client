@@ -155,7 +155,7 @@
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-background);
     text-align: left;
     cursor: pointer;
@@ -173,7 +173,7 @@
     display: inline-block;
     width: 8px;
     height: 8px;
-    margin-right: 6px;
+    margin-right: var(--space-xs);
     border-radius: 50%;
     vertical-align: 1px;
   }

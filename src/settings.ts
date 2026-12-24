@@ -57,10 +57,10 @@ export interface Palette {
   success: string;
   warning: string;
   backdrop: string;
-  shadowWindow: string;
+  /** The one shadow: windows, dialogs, popovers. */
   shadowPopover: string;
-  /** Resting cards and segmented controls. */
-  shadowRaised: string;
+  /** Thin outline of resting cards and controls (not a shadow). */
+  ring: string;
   /** Light top edge of filled buttons. */
   insetHighlight: string;
   /** Tag colours (Notion-like): background and text per hue. */
@@ -78,6 +78,8 @@ export interface Palette {
   tagBlueText: string;
   tagPurpleBg: string;
   tagPurpleText: string;
+  tagPinkBg: string;
+  tagPinkText: string;
   tagRedBg: string;
   tagRedText: string;
 }
@@ -118,9 +120,8 @@ export const settings = {
         success: '#2f9e6b',
         warning: '#d9932b',
         backdrop: 'rgba(12, 13, 18, 0.28)',
-        shadowWindow: '0 0 0 1px rgba(24, 26, 36, 0.06), 0 8px 24px -6px rgba(24, 26, 36, 0.14), 0 24px 64px -12px rgba(24, 26, 36, 0.18)',
         shadowPopover: '0 0 0 1px rgba(24, 26, 36, 0.07), 0 4px 12px -2px rgba(24, 26, 36, 0.10), 0 12px 32px -8px rgba(24, 26, 36, 0.14)',
-        shadowRaised: '0 1px 2px rgba(24, 26, 36, 0.06), 0 0 0 1px rgba(24, 26, 36, 0.06)',
+        ring: '0 0 0 1px rgba(24, 26, 36, 0.08)',
         insetHighlight: 'rgba(255, 255, 255, 0.14)',
         tagGrayBg: 'rgba(107, 110, 120, 0.12)',
         tagGrayText: '#5f626b',
@@ -136,6 +137,8 @@ export const settings = {
         tagBlueText: '#2563b8',
         tagPurpleBg: 'rgba(124, 92, 214, 0.13)',
         tagPurpleText: '#6743c4',
+        tagPinkBg: 'rgba(214, 72, 150, 0.13)',
+        tagPinkText: '#b8327e',
         tagRedBg: 'rgba(229, 72, 77, 0.12)',
         tagRedText: '#c42f35',
       } satisfies Palette,
@@ -160,9 +163,8 @@ export const settings = {
         success: '#3cb57d',
         warning: '#e6a845',
         backdrop: 'rgba(0, 0, 0, 0.5)',
-        shadowWindow: '0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 24px -6px rgba(0, 0, 0, 0.5), 0 24px 64px -12px rgba(0, 0, 0, 0.6)',
         shadowPopover: '0 0 0 1px rgba(255, 255, 255, 0.07), 0 4px 12px -2px rgba(0, 0, 0, 0.45), 0 12px 32px -8px rgba(0, 0, 0, 0.55)',
-        shadowRaised: '0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05)',
+        ring: '0 0 0 1px rgba(255, 255, 255, 0.06)',
         insetHighlight: 'rgba(255, 255, 255, 0.14)',
         tagGrayBg: 'rgba(154, 156, 164, 0.16)',
         tagGrayText: '#b3b5bc',
@@ -178,6 +180,8 @@ export const settings = {
         tagBlueText: '#86b6f5',
         tagPurpleBg: 'rgba(150, 120, 240, 0.2)',
         tagPurpleText: '#b7a3f7',
+        tagPinkBg: 'rgba(240, 110, 180, 0.2)',
+        tagPinkText: '#f2a1cc',
         tagRedBg: 'rgba(240, 103, 107, 0.18)',
         tagRedText: '#f59497',
       } satisfies Palette,
@@ -191,10 +195,9 @@ export const settings = {
       sizeSmall: '12.5px',
       /** Badges, key caps, timeline labels. */
       sizeTiny: '11px',
-      sizeTitle: '24px',
-      sizeH1: '22px',
-      sizeH2: '15px',
-      sizeH3: '13.5px',
+      /** The five type steps: title (pages, windows), section, base, small, tiny. */
+      sizeTitle: '22px',
+      sizeSection: '15px',
       lineHeight: '1.5',
       tracking: '-0.006em',
       weightMedium: '500',
@@ -205,25 +208,28 @@ export const settings = {
       displayTransform: 'none',
       displayTracking: '-0.015em',
     },
+    /** Two steps (club brand: small and large corners), plus pills. */
     radius: {
-      /** Thin marks: scrollbar thumbs, bars. */
-      xs: '2px',
+      /** Controls: buttons, inputs, tags. */
       sm: '4px',
-      md: '6px',
+      /** Cards, panels, windows, dialogs. */
       lg: '10px',
-      xl: '14px',
       full: '999px',
     },
+    /** The only spacing steps: 4 · 8 · 12 · 16 · 24 · 32. */
     space: {
-      xxs: '2px',
       xs: '4px',
       sm: '8px',
       md: '12px',
       lg: '16px',
       xl: '24px',
-      xxl: '40px',
+      xxl: '32px',
     },
     /** Every input, select and button shares these. */
+    /** Keyboard focus ring of controls. */
+    ring: {
+      focus: '0 0 0 3px var(--color-accent-soft)',
+    },
     control: {
       height: '30px',
       paddingX: '10px',

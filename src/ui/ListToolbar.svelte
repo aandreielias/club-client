@@ -112,7 +112,7 @@
     pointer-events: none;
   }
   .search input {
-    padding-left: 28px;
+    padding-left: calc(var(--space-xl) + var(--space-xs));
   }
   :global([data-layout='compact']) .search {
     width: 100%;

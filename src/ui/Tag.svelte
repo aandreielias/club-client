@@ -25,7 +25,7 @@
     display: inline-flex;
     align-items: center;
     height: 20px;
-    padding: 0 7px;
+    padding: 0 var(--space-sm);
     border-radius: var(--radius-full);
     background: var(--tag-bg);
     color: var(--tag-text);

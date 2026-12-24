@@ -70,7 +70,7 @@
     align-items: center;
     gap: var(--space-xs);
     max-width: 100%;
-    padding: 0 var(--space-xxs) 0 var(--space-sm);
+    padding: 0 var(--space-xs) 0 var(--space-sm);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-full);
     background: var(--color-surface);

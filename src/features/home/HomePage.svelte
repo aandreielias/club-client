@@ -45,7 +45,7 @@
     min-width: 0;
     padding: var(--space-lg);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     background: var(--color-surface);
   }
   .card :global(h2:first-child) {
