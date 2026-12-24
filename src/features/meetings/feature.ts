@@ -5,6 +5,7 @@ import { detailRoute, type Feature } from '../Feature';
 import { meetingTypes, resolutionRules, seesMeetings } from './services';
 import { MEETING_MESSAGES } from './messages';
 
+const BeamerPage = lazy(() => import('./BeamerPage.svelte'));
 const MeetingCreateView = lazy(() => import('./MeetingCreateView.svelte'));
 const MeetingsPage = lazy(() => import('./MeetingsPage.svelte'));
 const MeetingsHome = lazy(() => import('./MeetingsHome.svelte'));
@@ -23,6 +24,8 @@ export const meetingsFeature: Feature = {
     // Voters (extraordinary and honorary members) see general meetings, the board its own meetings too (server: MeetingAccess.maySee).
     // Guests of a chosen meeting too (their own only, server: @GuestAllowed + MeetingAccess.maySee).
     { path: '/meetings', component: MeetingsPage, nav: 'Gremien', icon: 'meetings', guest: 'MEETINGS', visible: seesMeetings },
+    // The room's screen, without the app's frame ("Präsentieren").
+    { path: '/meetings/:id/beamer', component: BeamerPage, bare: true, guest: 'MEETINGS' },
     detailRoute('/meetings/:id', MeetingView, { href: '/meetings', label: 'Sitzungen' }, { guest: 'MEETINGS' }),
     { path: '/resolutions', component: ResolutionsPage, navParent: '/meetings', visible: seesMeetings },
     detailRoute('/resolutions/:id', ResolutionView, { href: '/resolutions', label: 'Beschlüsse' }),

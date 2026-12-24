@@ -138,6 +138,8 @@
   <OnboardingPage onlogout={logout} />
 {:else if app.screen === 'setup'}
   <SetupPage onlogout={logout} />
+{:else if session.me && session.club && app.page?.bare}
+  {@render mainPage()}
 {:else if session.me && session.club}
   <div class="shell">
     <Sidebar
@@ -187,7 +189,7 @@
   {/if}
 {/snippet}
 
-{#if app.screen === 'shell'}
+{#if app.screen === 'shell' && !app.page?.bare}
   <WindowHost />
   <CallWindow />
   <CommandPalette />

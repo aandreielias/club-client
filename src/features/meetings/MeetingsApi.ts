@@ -1,6 +1,7 @@
 import type { ApiClient } from '../../lib/http/ApiClient';
 import type { RefKind } from '../../lib/records/refs';
 import type {
+  Beamer,
   Choice,
   AgendaItemInput,
   ResolutionPatch,
@@ -85,6 +86,11 @@ export class MeetingsApi {
   /** Opens the meeting; Vorsitz and Schriftführung (voters, no guests) are marked present and picked at once. */
   open(id: string, chairId: string | null = null, secretaryId: string | null = null): Promise<Meeting> {
     return this.api.post<Meeting>(`${this.path(id)}/open`, { chairId, secretaryId });
+  }
+
+  /** What the room's screen shows: no names. */
+  beamer(id: string): Promise<Beamer> {
+    return this.api.get<Beamer>(`${this.path(id)}/beamer`);
   }
 
   /** The agenda item dealt with now (who runs the open meeting); null: none. */

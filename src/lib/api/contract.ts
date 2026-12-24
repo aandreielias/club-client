@@ -39,7 +39,7 @@ import type {
 import type { Item, ItemList, ItemUse, OwnItem, StockInput } from '../../features/inventory/model';
 import type { GeocodeResult, Location } from '../../features/locations/model';
 import type { AddressEntry, Mail, Mailbox, MailboxAdmin, MailPage, MailRef, MailSettings, MailSummary } from '../../features/mail/model';
-import type { CircularRules, InviteesInput, Meeting, MeetingType, Person, Resolution } from '../../features/meetings/model';
+import type { Beamer, CircularRules, InviteesInput, Meeting, MeetingType, Person, Resolution } from '../../features/meetings/model';
 import type {
   Board,
   BoardSettings,
@@ -126,6 +126,7 @@ export type Contract = [
   Satisfies<With<S['at.clubserver.meetings.api.MeetingsApi.MeetingTypeDto'], 'hue', MeetingType['hue']>, MeetingType>, // the server keeps hues as strings
   Satisfies<S['at.clubserver.meetings.api.MeetingsApi.Person'], Person>,
   Satisfies<S['at.clubserver.meetings.api.MeetingsApi.MeetingDto'], Meeting>,
+  Satisfies<S['at.clubserver.meetings.api.MeetingsApi.BeamerDto'], Beamer>,
   Satisfies<S['at.clubserver.gateway.rest.MeetingsController.InviteesBody'], InviteesInput>,
   Satisfies<S['at.clubserver.meetings.api.MeetingsApi.CircularRules'], CircularRules>,
   Satisfies<S['at.clubserver.meetings.api.MeetingsApi.ResolutionDto'], Resolution>,

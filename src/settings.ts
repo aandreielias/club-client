@@ -380,6 +380,8 @@ export const settings = {
   meetings: {
     /** The protocol saves itself this long after the last keystroke. */
     autosaveMs: 1000,
+    /** The beamer hides the mouse pointer this long after it last moved. */
+    beamerCursorMs: 2000,
     titleMaxLength: 120,
     urgencyMaxLength: 1000,
     locationMaxLength: 200,

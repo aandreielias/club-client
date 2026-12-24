@@ -347,6 +347,44 @@ export interface NewMeeting {
 }
 
 /** server: MeetingsApi.AgendaItemDto — `resolutionId`: the motion voted on under this item. */
+/** The room's screen (GET /meetings/{id}/beamer): head counts, no names; vote counts only once closed. */
+export interface Beamer {
+  id: string;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  location: string | null;
+  online: boolean;
+  status: MeetingStatus;
+  quorate: boolean;
+  present: number;
+  electorate: number;
+  canManage: boolean;
+  currentItemId: string | null;
+  items: BeamerItem[];
+}
+
+export interface BeamerItem {
+  id: string;
+  title: string;
+  note: string | null;
+  vote: BeamerVote | null;
+}
+
+export interface BeamerVote {
+  title: string;
+  text: string | null;
+  majority: Majority;
+  status: ResolutionStatus;
+  voteMode: VoteMode | null;
+  ballots: number;
+  presentVoters: number;
+  yes: number | null;
+  no: number | null;
+  abstain: number | null;
+  result: Result | null;
+}
+
 export interface AgendaItem {
   id: string | null;
   title: string;

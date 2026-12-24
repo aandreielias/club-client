@@ -366,7 +366,13 @@
           {/each}
         </ul>
 
-        <SectionHeading title="Tagesordnung" />
+        <SectionHeading title="Tagesordnung">
+          {#snippet actions()}
+            {#if m.canManage}
+              <Button size="sm" icon="split" onclick={() => window.open(`#/meetings/${m.id}/beamer`, '_blank', 'noopener')}>Präsentieren</Button>
+            {/if}
+          {/snippet}
+        </SectionHeading>
         {#if m.status === 'OPEN' && items(m).length}
           <div class="row current-bar">
             {#if m.canManage}

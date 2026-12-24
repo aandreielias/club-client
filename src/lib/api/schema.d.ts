@@ -2677,6 +2677,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/meetings/{id}/beamer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["beamer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -5568,6 +5584,57 @@ export interface components {
             location: string;
             /** @enum {string} */
             status: "DRAFT" | "INVITED" | "OPEN" | "CLOSED" | "CANCELLED";
+        };
+        "at.clubserver.meetings.api.MeetingsApi.BeamerDto": {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            location: string;
+            online: boolean;
+            /** @enum {string} */
+            status: "DRAFT" | "INVITED" | "OPEN" | "CLOSED" | "CANCELLED";
+            quorate: boolean;
+            /** Format: int32 */
+            present: number;
+            /** Format: int32 */
+            electorate: number;
+            canManage: boolean;
+            /** Format: uuid */
+            currentItemId: string;
+            items: components["schemas"]["at.clubserver.meetings.api.MeetingsApi.BeamerItem"][];
+        };
+        "at.clubserver.meetings.api.MeetingsApi.BeamerItem": {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            note: string;
+            vote: components["schemas"]["at.clubserver.meetings.api.MeetingsApi.BeamerVote"];
+        };
+        "at.clubserver.meetings.api.MeetingsApi.BeamerVote": {
+            title: string;
+            text: string;
+            /** @enum {string} */
+            majority: "SIMPLE" | "TWO_THIRDS" | "THREE_QUARTERS";
+            /** @enum {string} */
+            status: "DRAFT" | "OPEN" | "CLOSED";
+            /** @enum {string} */
+            voteMode: "HAND" | "APP";
+            /** Format: int32 */
+            ballots: number;
+            /** Format: int32 */
+            presentVoters: number;
+            /** Format: int32 */
+            yes: number;
+            /** Format: int32 */
+            no: number;
+            /** Format: int32 */
+            abstain: number;
+            /** @enum {string} */
+            result: "PASSED" | "FAILED" | "NOT_QUORATE";
         };
         "at.clubserver.meetings.api.MeetingsApi.MeetingTypeList": {
             items: components["schemas"]["at.clubserver.meetings.api.MeetingsApi.MeetingTypeDto"][];
@@ -11856,6 +11923,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["at.clubserver.members.api.MembersApi.ChangeRequestDto"];
+                };
+            };
+        };
+    };
+    beamer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["at.clubserver.meetings.api.MeetingsApi.BeamerDto"];
                 };
             };
         };

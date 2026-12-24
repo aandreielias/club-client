@@ -66,6 +66,8 @@ export interface ResolvedPage {
   label: string | null;
   /** Path whose sidebar entry is marked: the route's own, or the page it is a tab of. */
   navPath: string;
+  /** Shown without the app's frame. */
+  bare: boolean;
 }
 
 /** Drives start-up, login/logout transitions, the signed-in session and page resolution for App.svelte. */
@@ -233,6 +235,7 @@ export class AppController {
           props: route.detail ? { detail: route.detail } : {},
           label: route.nav ?? null,
           navPath: route.navParent ?? path,
+          bare: !!route.bare,
         };
     }
     return null;

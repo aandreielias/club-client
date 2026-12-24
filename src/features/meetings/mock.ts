@@ -28,6 +28,7 @@ import {
   type AgendaItem,
   type CallState,
   type CallTracksAnswer,
+  type Beamer,
   type CircularRules,
   type ResolutionSummary,
   type ResolutionRules,
@@ -372,6 +373,41 @@ export class MockMeetings {
 
   get(viewer: Member, id: string): Meeting {
     return this.dto(viewer, this.visible(viewer, id));
+  }
+
+  /** server: Beamer: the meeting as the viewer reads it, without names; counts only once closed. */
+  beamer(viewer: Member, id: string): Beamer {
+    const m = this.get(viewer, id);
+    const votes = new Map(this.listResolutions(viewer, id).items.map((r) => [r.id, r]));
+    const shown = (closed: boolean, hand: boolean, app: number | null, analog: number | null) => (closed ? (hand ? analog : app) : null);
+    return {
+      ...{ id: m.id, title: m.title, startsAt: m.startsAt, endsAt: m.endsAt, location: m.location, online: m.online, status: m.status },
+      ...{ quorate: m.quorate, present: m.present.length, electorate: m.electorate.length, canManage: m.canManage, currentItemId: m.currentItemId },
+      items: m.agendaItems.map((i) => {
+        const r = i.resolutionId ? votes.get(i.resolutionId) : undefined;
+        if (!r) return { id: i.id ?? '', title: i.title, note: i.note, vote: null };
+        const closed = r.status === 'CLOSED';
+        const hand = r.voteMode === 'HAND';
+        return {
+          ...{ id: i.id ?? '', title: i.title, note: i.note },
+          vote: {
+            ...{
+              title: r.title,
+              text: r.text,
+              majority: r.majority,
+              status: r.status,
+              voteMode: r.voteMode,
+              ballots: r.ballots,
+              presentVoters: r.presentVoters,
+            },
+            yes: shown(closed, hand, r.yes, r.analogYes),
+            no: shown(closed, hand, r.no, r.analogNo),
+            abstain: shown(closed, hand, r.abstain, r.analogAbstain),
+            result: closed ? r.result : null,
+          },
+        };
+      }),
+    };
   }
 
   create(viewer: Member, body: Record<string, any>): Meeting {
@@ -1666,6 +1702,7 @@ mockServer
   .on('DELETE', '/api/v1/meetings/types/:key', (req) => meetings.deleteType(actor(req), req.params.key))
   .on('POST', '/api/v1/meetings', (req) => meetings.create(actor(req), req.body ?? {}))
   .on('GET', '/api/v1/meetings/:id', (req) => meetings.get(actor(req), req.params.id))
+  .on('GET', '/api/v1/meetings/:id/beamer', (req) => meetings.beamer(actor(req), req.params.id))
   .on('PATCH', '/api/v1/meetings/:id', (req) => meetings.update(actor(req), req.params.id, req.body ?? {}))
   .on('DELETE', '/api/v1/meetings/:id', (req) => meetings.delete(actor(req), req.params.id))
   .on('POST', '/api/v1/meetings/:id/invite', (req) => meetings.invite(actor(req), req.params.id))

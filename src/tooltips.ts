@@ -157,6 +157,9 @@ export const BUTTON_TOOLTIPS: Readonly<Record<string, ButtonTooltip>> = {
   'Profil bearbeiten': { text: 'Name, Geburtsdatum und Telefon ändern' },
   'Punkt hinzufügen': { text: 'Checklistenpunkt hinzufügen' },
   'Abstimmung starten': { text: 'Per Handzeichen im Raum oder geheim in der App' },
+  Präsentieren: {
+    text: 'Tagesordnung, aktuellen Punkt und Abstimmungen für den Beamer in einem neuen Tab zeigen, ohne Namen (F: Vollbild, D: dunkel, Pfeile: Punkt wechseln)',
+  },
   Eröffnen: { text: 'Die Sitzung beginnt; Vorsitz und Schriftführung gelten als anwesend' },
   'Ergebnis eintragen': { text: 'Ja, Nein und Enthaltungen eintragen und die Abstimmung schließen' },
   'Alle anwesend': { text: 'Alle Stimmberechtigten als anwesend eintragen' },

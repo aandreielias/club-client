@@ -38,6 +38,8 @@ export interface FeatureRoute {
   badge?: () => number;
   /** A tab of another page without its own sidebar entry: the sidebar marks this path's entry (e.g. Teams → Mitglieder). */
   navParent?: string;
+  /** Shown alone, without sidebar, windows or palette (the beamer). */
+  bare?: true;
   /** Set by {@link detailRoute}: the record view the page shows. */
   detail?: DetailRoute;
 }
