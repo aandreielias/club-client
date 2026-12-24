@@ -479,10 +479,19 @@ export class MockMeetings {
     });
   }
 
-  open(viewer: Member, id: string): Meeting {
+  /** server: MeetingHandlers.openingRoles — Vorsitz and Schriftführung among the voters (no guests), marked present. */
+  open(viewer: Member, id: string, body: Record<string, any> = {}): Meeting {
     const meeting = this.managed(viewer, id);
     if (meeting.status !== 'INVITED') fail(409, 'meeting.not-invited');
-    Object.assign(meeting, { status: 'OPEN', openedAt: new Date().toISOString(), frozenElectorate: this.electorate(meeting) });
+    const electorate = this.electorate(meeting);
+    const chair = (body.chairId as string | null) ?? null;
+    const secretary = (body.secretaryId as string | null) ?? null;
+    const eligible = (m: string | null) => !m || (electorate.includes(m) && !(meeting.guests ?? []).includes(m));
+    if (!eligible(chair) || !eligible(secretary)) fail(400, 'meeting.not-voter');
+    if (chair && chair === secretary) fail(400, 'meeting.roles-same');
+    for (const m of [chair, secretary]) if (m) meeting.presence[m] = true;
+    if (chair || secretary) Object.assign(meeting, { chairId: chair, secretaryId: secretary });
+    Object.assign(meeting, { status: 'OPEN', openedAt: new Date().toISOString(), frozenElectorate: electorate });
     this.changed(meeting, 'OPENED');
     this.notice(
       this.meetingInvited(meeting),
@@ -658,6 +667,16 @@ export class MockMeetings {
     if (chair && chair === secretary) fail(400, 'meeting.roles-same');
     Object.assign(meeting, { chairId: chair, secretaryId: secretary });
     this.changed(meeting, 'UPDATED');
+    return this.dto(viewer, meeting);
+  }
+
+  /** server: MeetingHandlers.setCurrentItem — who runs it, while open, an item of its agenda. */
+  setCurrentItem(viewer: Member, id: string, agendaItemId: unknown): Meeting {
+    const meeting = this.managed(viewer, id);
+    if (meeting.status !== 'OPEN') fail(409, 'meeting.not-open');
+    if (agendaItemId != null && !(meeting.agendaItems ?? []).some((i) => i.id === agendaItemId)) fail(400, 'meeting.item-invalid');
+    meeting.currentItemId = (agendaItemId as string | null) ?? null;
+    this.changed(meeting, 'CURRENT');
     return this.dto(viewer, meeting);
   }
 
@@ -1268,10 +1287,10 @@ export class MockMeetings {
       yes: closed ? yes : null,
       no: closed ? no : null,
       abstain: closed ? abstain : null,
-      analogYes: closed ? r.analogYes : null,
-      analogNo: closed ? r.analogNo : null,
-      analogAbstain: closed ? r.analogAbstain : null,
-      analogEntered: r.analogYes !== null,
+      // server: who runs the show of hands sees its counts while open, everyone after closing
+      analogYes: closed || manages ? r.analogYes : null,
+      analogNo: closed || manages ? r.analogNo : null,
+      analogAbstain: closed || manages ? r.analogAbstain : null,
       voteMode: r.voteMode ?? null,
       presentVoters: this.presentVoters(r),
       ballots: ballots.length,
@@ -1554,6 +1573,7 @@ export class MockMeetings {
       approvals,
       chairId,
       secretaryId,
+      currentItemId,
       ...rest
     } = m;
     const runs = this.runs(viewer, m);
@@ -1579,6 +1599,8 @@ export class MockMeetings {
       quorate: this.quorate(m, voters),
       chair: chairId ? { memberId: chairId, name: name(chairId) } : null,
       secretary: secretaryId ? { memberId: secretaryId, name: name(secretaryId) } : null,
+      // server: only while open, and only while its item is still on the agenda
+      currentItemId: m.status === 'OPEN' && (agendaItems ?? []).some((i) => i.id === currentItemId) ? currentItemId! : null,
       canManage: runs,
       // server: MeetingDto.chosen — guests' e-mail only for who runs the meeting
       chosen:
@@ -1647,7 +1669,8 @@ mockServer
   .on('PATCH', '/api/v1/meetings/:id', (req) => meetings.update(actor(req), req.params.id, req.body ?? {}))
   .on('DELETE', '/api/v1/meetings/:id', (req) => meetings.delete(actor(req), req.params.id))
   .on('POST', '/api/v1/meetings/:id/invite', (req) => meetings.invite(actor(req), req.params.id))
-  .on('POST', '/api/v1/meetings/:id/open', (req) => meetings.open(actor(req), req.params.id))
+  .on('POST', '/api/v1/meetings/:id/open', (req) => meetings.open(actor(req), req.params.id, req.body ?? {}))
+  .on('PUT', '/api/v1/meetings/:id/current-item', (req) => meetings.setCurrentItem(actor(req), req.params.id, req.body?.agendaItemId))
   .on('POST', '/api/v1/meetings/:id/close', (req) => meetings.close(actor(req), req.params.id, req.body?.protocol))
   .on('POST', '/api/v1/meetings/:id/protocol/final', (req) => meetings.finalizeProtocol(actor(req), req.params.id))
   .on('POST', '/api/v1/meetings/:id/cancel', (req) => meetings.cancel(actor(req), req.params.id))

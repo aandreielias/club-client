@@ -1,6 +1,6 @@
 <script lang="ts">
   import { settings } from '../../settings';
-  import { bus, pendingDeletes, session } from '../../lib/container';
+  import { bus, session } from '../../lib/container';
   import { CONFIRM, TOAST } from '../../channels';
   import { Action } from '../../lib/state/Action.svelte';
   import Button from '../../ui/Button.svelte';
@@ -11,6 +11,7 @@
   import Field from '../../ui/Field.svelte';
   import Select from '../../ui/Select.svelte';
   import Tag from '../../ui/Tag.svelte';
+  import { openMenuAt } from '../../ui/contextMenu';
   import { Resource } from '../../lib/state/Resource.svelte';
   import RecordLink from '../../ui/RecordLink.svelte';
   import { activePeople } from './people';
@@ -47,9 +48,13 @@
   const TASK_STATUS = { OPEN: 'offen', IN_PROGRESS: 'in Arbeit', DONE: 'erledigt' } as const;
   const choices = (Object.keys(CHOICE_LABELS) as Choice[]).map((c) => ({ value: c, label: CHOICE_LABELS[c] }));
 
-  let roomYes = $state(0);
-  let roomNo = $state(0);
-  let roomAbstain = $state(0);
+  // Who runs a show of hands sees the counts saved so far (server: ResolutionHandlers.toDto).
+  // svelte-ignore state_referenced_locally
+  let roomYes = $state(r.analogYes ?? 0);
+  // svelte-ignore state_referenced_locally
+  let roomNo = $state(r.analogNo ?? 0);
+  // svelte-ignore state_referenced_locally
+  let roomAbstain = $state(r.analogAbstain ?? 0);
   let writtenBy = $state('');
   let writtenChoice = $state<Choice | null>(null);
   const roomSum = $derived(roomYes + roomNo + roomAbstain);
@@ -64,6 +69,23 @@
   async function confirmThen(title: string, message: string, confirmLabel: string, request: () => Promise<Resolution>, success: string) {
     if (await bus.request(CONFIRM, { title, message, confirmLabel })) await write(request, success);
   }
+
+  /** How the vote runs, chosen when it starts. */
+  const startMenu = (e: MouseEvent) =>
+    openMenuAt(e.currentTarget as Element, [
+      { label: 'Per Handzeichen', icon: 'members', run: () => void openByHand() },
+      { label: 'Geheim in der App', icon: 'security', run: () => void openInApp() },
+    ]);
+  const draftMenu = (e: MouseEvent) =>
+    openMenuAt(e.currentTarget as Element, [
+      { label: 'Bearbeiten', icon: 'edit', run: startEdit },
+      { label: 'Löschen', icon: 'delete', danger: true, run: () => void remove() },
+    ]);
+  const handMenu = (e: MouseEvent) =>
+    openMenuAt(e.currentTarget as Element, [
+      { label: 'Einstimmig', icon: 'check', run: () => void handResult(r.presentVoters, 0, 0) },
+      { label: 'Zwischenstand speichern', icon: 'draft', run: () => void handCounts() },
+    ]);
 
   /** Show of hands: opens at once, the counts row appears. */
   const openByHand = () => write(() => meetingsApi.openResolution(r.id, 'HAND'));
@@ -140,11 +162,14 @@
     if (!action.error) extending = false;
   }
 
-  /** Undo instead of a confirmation; lists hide the card meanwhile, the live event reloads them after the delete. */
-  function remove() {
-    const target = r.id;
-    pendingDeletes.schedule({ ids: [target], text: `Entwurf „${r.title}“ gelöscht.`, commit: () => meetingsApi.deleteResolution(target) });
-    ondeleted?.();
+  /** The live event reloads the lists after the delete. */
+  async function remove() {
+    if (!(await bus.request(CONFIRM, { title: 'Antrag löschen?', message: `„${r.title}“ wird gelöscht.`, confirmLabel: 'Löschen', danger: true })))
+      return;
+    if (await action.run(() => meetingsApi.deleteResolution(r.id))) {
+      bus.publish(TOAST, { text: 'Antrag gelöscht.' });
+      ondeleted?.();
+    }
   }
 </script>
 
@@ -252,17 +277,16 @@
       <label>Ja <input type="number" min="0" max={r.presentVoters} bind:value={roomYes} /></label>
       <label>Nein <input type="number" min="0" max={r.presentVoters} bind:value={roomNo} /></label>
       <label>Enthaltung <input type="number" min="0" max={r.presentVoters} bind:value={roomAbstain} /></label>
-      <Button size="sm" type="submit" variant="primary" busy={action.busy} disabled={roomSum > r.presentVoters}>Ergebnis eintragen</Button>
-      <Button size="sm" busy={action.busy} onclick={() => handResult(r.presentVoters, 0, 0)}>Einstimmig</Button>
       <Button
         size="sm"
+        type="submit"
+        variant="primary"
         busy={action.busy}
         disabled={roomSum > r.presentVoters}
-        tooltip="Die Zahlen speichern, ohne die Abstimmung zu schließen"
-        onclick={handCounts}>Zwischenstand speichern</Button
+        tooltip="Ja, Nein und Enthaltungen eintragen und die Abstimmung schließen">Ergebnis speichern</Button
       >
+      <Button size="sm" icon="more" tooltip="Einstimmig oder Zwischenstand" disabled={roomSum > r.presentVoters} onclick={handMenu} />
     </form>
-    {#if r.analogEntered}<p class="muted small">Ein Zwischenstand ist gespeichert; das Ergebnis zeigt sich nach dem Schließen.</p>{/if}
     {#if roomSum > r.presentVoters}<p class="invalid" role="alert">Mehr Stimmen als Anwesende ({r.presentVoters}).</p>{/if}
   {/if}
 
@@ -278,16 +302,14 @@
 
   {#if r.canManage && r.status !== 'CLOSED'}
     <div class="row">
-      {#if r.status === 'DRAFT'}
-        {#if !editing}<Button size="sm" variant="ghost" icon="edit" onclick={startEdit}>Bearbeiten</Button>{/if}
-        <Button size="sm" variant="danger" icon="delete" onclick={remove}>Entwurf löschen</Button>
+      {#if r.status === 'DRAFT' && !editing}
         {#if r.meetingId && meetingOpen}
-          <Button size="sm" variant="primary" busy={action.busy} onclick={openByHand}>Per Handzeichen</Button>
-          <Button size="sm" busy={action.busy} onclick={openInApp}>Geheim in der App</Button>
+          <Button size="sm" variant="primary" busy={action.busy} onclick={startMenu}>Abstimmung starten</Button>
         {:else if !r.meetingId}
           <Button size="sm" variant="primary" busy={action.busy} onclick={openInApp}>An den Vorstand schicken</Button>
         {/if}
-      {:else if r.voteMode !== 'HAND'}
+        <Button size="sm" icon="more" tooltip="Antrag bearbeiten oder löschen" onclick={draftMenu} />
+      {:else if r.status === 'OPEN' && r.voteMode !== 'HAND'}
         <Button size="sm" busy={action.busy} onclick={close}>Abstimmung schließen</Button>
       {/if}
     </div>

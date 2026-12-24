@@ -82,8 +82,14 @@ export class MeetingsApi {
     return this.api.post<Meeting>(`${this.path(id)}/invite`);
   }
 
-  open(id: string): Promise<Meeting> {
-    return this.api.post<Meeting>(`${this.path(id)}/open`);
+  /** Opens the meeting; Vorsitz and Schriftführung (voters, no guests) are marked present and picked at once. */
+  open(id: string, chairId: string | null = null, secretaryId: string | null = null): Promise<Meeting> {
+    return this.api.post<Meeting>(`${this.path(id)}/open`, { chairId, secretaryId });
+  }
+
+  /** The agenda item dealt with now (who runs the open meeting); null: none. */
+  setCurrentItem(id: string, agendaItemId: string | null): Promise<Meeting> {
+    return this.api.put<Meeting>(`${this.path(id)}/current-item`, { agendaItemId });
   }
 
   close(id: string, protocol: string): Promise<Meeting> {

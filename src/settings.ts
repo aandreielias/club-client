@@ -378,6 +378,8 @@ export const settings = {
 
   /** server: meetings module (Meeting, MeetingType, MeetingStep, Agenda, Resolution) */
   meetings: {
+    /** The protocol saves itself this long after the last keystroke. */
+    autosaveMs: 1000,
     titleMaxLength: 120,
     urgencyMaxLength: 1000,
     locationMaxLength: 200,

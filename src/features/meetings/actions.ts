@@ -1,6 +1,6 @@
 import { catalogActions } from '../../lib/actions/catalogActions';
-import { attempt, confirmed, inWindow, type RecordActionProvider } from '../../lib/actions/RecordActions';
-import { bus, pendingDeletes } from '../../lib/container';
+import { confirmed, inWindow, type RecordActionProvider } from '../../lib/actions/RecordActions';
+import { bus } from '../../lib/container';
 import { invitesVoters, type Meeting, type Resolution } from './model';
 import { meetingPolicy as policy, meetingsApi, meetingTypes } from './services';
 
@@ -47,13 +47,20 @@ export const meetingActions: RecordActionProvider<Meeting> = {
             danger: true,
             group: 'edit',
             leaves: true,
-            run: () => pendingDeletes.schedule({ ids: [m.id], text: `Entwurf „${m.title}“ gelöscht.`, commit: () => meetingsApi.delete(m.id) }),
+            run: () =>
+              confirmed(
+                bus,
+                { title: 'Entwurf löschen?', message: `„${m.title}“ wird gelöscht.`, confirmLabel: 'Löschen', danger: true },
+                () => meetingsApi.delete(m.id),
+                'Entwurf gelöscht.',
+              ),
           },
         ];
       }
       case 'INVITED':
         return [
-          { command: 'meeting.open', group: 'stage', run: () => attempt(bus, () => meetingsApi.open(m.id), 'Sitzung eröffnet.') },
+          // Opening picks Vorsitz and Schriftführung in the window.
+          inWindow(bus, 'meeting', m.id, 'meeting.open', { group: 'stage' }),
           {
             command: 'meeting.cancel',
             label: 'Absagen',
@@ -97,7 +104,12 @@ export const resolutionActions: RecordActionProvider<Resolution> = {
           group: 'edit',
           leaves: true,
           run: () =>
-            pendingDeletes.schedule({ ids: [r.id], text: `Entwurf „${r.title}“ gelöscht.`, commit: () => meetingsApi.deleteResolution(r.id) }),
+            confirmed(
+              bus,
+              { title: 'Antrag löschen?', message: `„${r.title}“ wird gelöscht.`, confirmLabel: 'Löschen', danger: true },
+              () => meetingsApi.deleteResolution(r.id),
+              'Antrag gelöscht.',
+            ),
         },
       ];
     if (r.status !== 'CLOSED' && r.voteMode !== 'HAND')

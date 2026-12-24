@@ -336,6 +336,7 @@ const nominate = step(
 export type StoredMeeting = Omit<
   Meeting,
   | 'online'
+  | 'currentItemId'
   | 'latestInvite'
   | 'electorate'
   | 'present'
@@ -358,6 +359,8 @@ export type StoredMeeting = Omit<
   /** server: meetings_meeting.chair_id / secretary_id */
   chairId?: string | null;
   secretaryId?: string | null;
+  /** server: meetings_meeting.current_item_id */
+  currentItemId?: string | null;
   /** server: meetings_meeting.created_at (the Anrufung of an arbitration). */
   createdAt?: string;
   /** CHOSEN types (server: meetings_invitee, its `guest` flag, meetings_party); `invitees` includes the guests' accounts. */

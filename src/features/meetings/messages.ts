@@ -9,6 +9,7 @@ export const MEETING_MESSAGES: MessageCatalog = {
   'resolution.analog-missing': 'Zuerst das Ergebnis der Handzeichen eintragen.',
   'meeting.role-not-present': 'Vorsitz und Schriftführung werden aus den Anwesenden gewählt.',
   'meeting.roles-same': 'Vorsitz und Schriftführung sind zwei verschiedene Personen.',
+  'meeting.item-invalid': 'Diesen Tagesordnungspunkt gibt es nicht mehr.',
   'meeting.invitee-is-party': 'Eine Streitpartei kann nicht eingeladen werden.',
   'meeting.invitees-count': 'Die Zahl der Eingeladenen passt nicht zur Sitzungsart.',
   'meeting.invitees-fixed': 'Die Eingeladenen stehen fest, sobald die Sitzung eröffnet ist.',

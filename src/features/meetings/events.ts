@@ -6,7 +6,7 @@ export const MEETING_CHANGED = liveEvent<MeetingChanged>('meetings.meeting-chang
 
 export interface MeetingChanged {
   meetingId: string;
-  change: 'CREATED' | 'UPDATED' | 'INVITED' | 'PRESENCE' | 'OPENED' | 'CLOSED' | 'DELETED' | 'CANCELLED';
+  change: 'CREATED' | 'UPDATED' | 'INVITED' | 'PRESENCE' | 'OPENED' | 'CLOSED' | 'DELETED' | 'CANCELLED' | 'CURRENT';
 }
 
 /** Carries no votes; viewers reload the resolution. */

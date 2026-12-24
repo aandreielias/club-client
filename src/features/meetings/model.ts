@@ -294,6 +294,8 @@ export interface Meeting {
   /** Vorsitz and Schriftführer:in of this meeting, picked among those present; null until picked. */
   chair: Person | null;
   secretary: Person | null;
+  /** The agenda item dealt with now; only while the meeting is open. */
+  currentItemId: string | null;
   latestInvite: string;
   /** Who votes and counts for the quorum. */
   electorate: Person[];
@@ -524,7 +526,6 @@ export interface Resolution {
   analogYes: number | null;
   analogNo: number | null;
   analogAbstain: number | null;
-  analogEntered: boolean;
   /** How a meeting vote runs; null while a draft, APP for circular votes. */
   voteMode: VoteMode | null;
   /** Voters present now: the most a show of hands may count. */

@@ -405,6 +405,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/meetings/{id}/current-item": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["currentItem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/meetings/{id}/call/renegotiate": {
         parameters: {
             query?: never;
@@ -3815,6 +3831,8 @@ export interface components {
             chair: components["schemas"]["at.clubserver.meetings.api.MeetingsApi.Person"];
             secretary: components["schemas"]["at.clubserver.meetings.api.MeetingsApi.Person"];
             chosen: components["schemas"]["at.clubserver.meetings.api.MeetingsApi.Chosen"];
+            /** Format: uuid */
+            currentItemId: string;
         };
         "at.clubserver.gateway.rest.MeetingsController.PresenceManyBody": {
             memberIds: string[];
@@ -3834,6 +3852,10 @@ export interface components {
             firstName: string;
             lastName: string;
             email: string;
+        };
+        "at.clubserver.gateway.rest.MeetingsController.CurrentItemBody": {
+            /** Format: uuid */
+            agendaItemId: string;
         };
         "at.clubserver.gateway.rest.MeetingsController.SdpBody": {
             type: string;
@@ -4845,6 +4867,12 @@ export interface components {
             assigneeIds: string[];
             /** Format: date */
             implementDue: string;
+        };
+        "at.clubserver.gateway.rest.MeetingsController.OpenBody": {
+            /** Format: uuid */
+            chairId: string;
+            /** Format: uuid */
+            secretaryId: string;
         };
         "at.clubserver.gateway.rest.MeetingsController.CloseBody": {
             protocol: string;
@@ -6619,6 +6647,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["at.clubserver.gateway.rest.MeetingsController.InviteesBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["at.clubserver.meetings.api.MeetingsApi.MeetingDto"];
+                };
+            };
+        };
+    };
+    currentItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["at.clubserver.gateway.rest.MeetingsController.CurrentItemBody"];
             };
         };
         responses: {
@@ -9126,7 +9180,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["at.clubserver.gateway.rest.MeetingsController.OpenBody"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

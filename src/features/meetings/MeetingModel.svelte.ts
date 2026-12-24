@@ -8,6 +8,8 @@ import type { AgendaItemInput, InviteesInput, Meeting, MeetingPatch } from './mo
 export class MeetingModel {
   readonly meeting: Resource<Meeting>;
   readonly action = new Action();
+  /** The protocol's autosave, apart from the other writes so typing never blocks them. */
+  readonly saving = new Action();
 
   constructor(
     private readonly api: MeetingsApi,
@@ -18,6 +20,14 @@ export class MeetingModel {
 
   load(): Promise<void> {
     return this.meeting.load();
+  }
+
+  open(chairId: string | null, secretaryId: string | null): Promise<boolean> {
+    return this.write(() => this.api.open(this.id, chairId, secretaryId));
+  }
+
+  setCurrentItem(agendaItemId: string | null): Promise<boolean> {
+    return this.write(() => this.api.setCurrentItem(this.id, agendaItemId));
   }
 
   close(protocol: string): Promise<boolean> {
@@ -68,8 +78,8 @@ export class MeetingModel {
   }
 
   /** The protocol per agenda item (`minutes`) and the further notes. */
-  saveProtocol(protocol: string, minutes: { agendaItemId: string; text: string }[]): Promise<boolean> {
-    return this.write(() => this.api.update(this.id, { protocol, minutes }));
+  saveProtocol(protocol: string, minutes: { agendaItemId: string; text: string }[], action = this.action): Promise<boolean> {
+    return this.write(() => this.api.update(this.id, { protocol, minutes }), action);
   }
 
   setPresence(memberId: string, present: boolean): Promise<boolean> {
@@ -84,8 +94,8 @@ export class MeetingModel {
     return this.write(() => this.api.setLinks(this.id, refs));
   }
 
-  private async write(request: () => Promise<Meeting>): Promise<boolean> {
-    const updated = await this.action.attempt(request);
+  private async write(request: () => Promise<Meeting>, action = this.action): Promise<boolean> {
+    const updated = await action.attempt(request);
     if (updated) this.meeting.set(updated);
     return !!updated;
   }

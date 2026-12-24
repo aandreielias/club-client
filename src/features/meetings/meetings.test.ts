@@ -121,6 +121,24 @@ describe('mock resolutions', () => {
     );
   });
 
+  it('open with Vorsitz and Schriftführung present, and follow the current agenda item', () => {
+    const mv = meetings.create(member('vorstand'), { kind: 'ASSEMBLY', title: 'MV', startsAt: inDays(15), endsAt: inDays(15.1) });
+    meetings.setAgenda(member('vorstand'), mv.id, [{ title: 'Bericht' }, { title: 'Allfälliges' }]);
+    meetings.invite(member('vorstand'), mv.id);
+    expect(() => meetings.open(member('vorstand'), mv.id, { chairId: 'kassier', secretaryId: 'kassier' })).toThrow(
+      expect.objectContaining({ code: 'meeting.roles-same' }),
+    );
+    const opened = meetings.open(member('vorstand'), mv.id, { chairId: 'kassier', secretaryId: 'schrift' });
+    expect(opened).toMatchObject({ status: 'OPEN', chair: { memberId: 'kassier' }, secretary: { memberId: 'schrift' }, currentItemId: null });
+    expect(opened.present.map((p) => p.memberId).sort()).toEqual(['kassier', 'schrift']);
+
+    const [first, second] = opened.agendaItems;
+    expect(() => meetings.setCurrentItem(member('vorstand'), mv.id, 'nope')).toThrow(expect.objectContaining({ code: 'meeting.item-invalid' }));
+    expect(meetings.setCurrentItem(member('vorstand'), mv.id, second.id).currentItemId).toBe(second.id);
+    // Dropping the item from the agenda ends it being current.
+    expect(meetings.setAgenda(member('vorstand'), mv.id, [{ id: first.id, title: 'Bericht' }]).currentItemId).toBeNull();
+  });
+
   it('vote secretly in the app, only those present, secret until closed', () => {
     const mv = meetings.create(member('vorstand'), { kind: 'ASSEMBLY', title: 'MV', startsAt: inDays(15), endsAt: inDays(15.1) });
     meetings.invite(member('vorstand'), mv.id);
