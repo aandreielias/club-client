@@ -4,6 +4,7 @@
   import Button from '../../ui/Button.svelte';
   import Page from '../../ui/Page.svelte';
   import Tag from '../../ui/Tag.svelte';
+  import RunningMeetingSection from '../meetings/RunningMeetingSection.svelte';
 
   /** Greeting plus the sections the member chose in Einstellungen > Startseite, each on its own card. */
   const sections = $derived(homeSections.shown(preferences.values.homeOrder, preferences.values.homeShown, (...roles) => session.hasRole(...roles)));
@@ -23,6 +24,7 @@
   {/snippet}
 
   <div class="sections">
+    <RunningMeetingSection />
     {#each sections as section (section.id)}
       <section class="card">
         <section.component />
@@ -47,6 +49,10 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
+  }
+  /* A section with nothing to show (its one-line empty state) leaves no card behind. */
+  .card:has(:global(.empty)) {
+    display: none;
   }
   .card :global(h2:first-child) {
     margin: 0;

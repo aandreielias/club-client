@@ -5,9 +5,11 @@
   import { recordMenu } from '../../ui/contextMenu';
   import DataTable from '../../ui/DataTable.svelte';
   import type { EmptyAction } from '../../ui/Empty.svelte';
+  import Button from '../../ui/Button.svelte';
   import Tag from '../../ui/Tag.svelte';
+  import { taskActions } from './actions';
   import type { Task } from './model';
-  import { stageTag } from './services';
+  import { stageTag, taskPolicy } from './services';
   import TaskDue from './TaskDue.svelte';
   import type { TaskListModel } from './TaskListModel.svelte';
 
@@ -45,7 +47,26 @@
 >
   {#snippet cell(task, column)}
     {#if column.key === 'title'}
-      <span class:done={task.status === 'DONE'}>{task.title}</span>
+      {@const done = task.status === 'DONE'}
+      <span class="title">
+        {#if taskPolicy.canWork(task)}
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={done ? 'circleCheck' : 'circle'}
+            pressed={done}
+            tooltip={done ? 'Wieder öffnen' : 'Als erledigt markieren'}
+            onclick={(e) => {
+              e.stopPropagation();
+              void taskActions
+                .actions(task)
+                .find((a) => a.command === 'task.done')
+                ?.run();
+            }}
+          />
+        {/if}
+        <span class:done>{task.title}</span>
+      </span>
     {:else if column.key === 'status'}
       {@const tag = stageTag(task)}
       <Tag tone={tag.hue}>{tag.label}</Tag>
@@ -56,3 +77,11 @@
     {/if}
   {/snippet}
 </DataTable>
+
+<style>
+  .title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+</style>

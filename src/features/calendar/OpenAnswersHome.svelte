@@ -34,7 +34,7 @@
   }
 </script>
 
-<SectionHeading title="Offene Zusagen" href="#/calendar" />
+<SectionHeading title="Offene Zusagen" href="#/calendar/absences" linkLabel="Abwesend melden" />
 <AsyncView resource={open}>
   {#snippet children(items)}
     {#if items.length}

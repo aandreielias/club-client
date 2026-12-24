@@ -6,6 +6,7 @@
   import { useBus } from '../../lib/bus/useBus.svelte';
   import Button from '../../ui/Button.svelte';
   import PageTabs from '../../ui/PageTabs.svelte';
+  import { openMenuAt } from '../../ui/contextMenu';
   import { usePane } from '../../lib/split/usePane';
   import OrgChart from './OrgChart.svelte';
   import Dialog from '../../ui/Dialog.svelte';
@@ -173,10 +174,18 @@
   {#snippet actions()}
     <PageTabs name="members-tabs" tabs={memberTabs()} current={view === 'org' ? '/members?view=org' : '/members'} />
     {#if policy.canInvite() && view === 'list'}
-      <Button icon="download" onclick={exportCsv} disabled={!list.rows.length}>Exportieren</Button>
-      <Button icon="upload" onclick={() => fileInput?.click()} busy={importing}>Importieren</Button>
-      <input bind:this={fileInput} type="file" accept=".csv,text/csv" onchange={picked} hidden />
       <Button variant="primary" icon="add" onclick={() => bus.publish(WINDOW_OPEN, { kind: 'member-new', id: '-' })}>Mitglied hinzufügen</Button>
+      <Button
+        icon="more"
+        busy={importing}
+        tooltip="Mitglieder importieren oder exportieren"
+        onclick={(e) =>
+          openMenuAt(e.currentTarget as Element, [
+            { label: 'Importieren (CSV) …', icon: 'upload', run: () => fileInput?.click() },
+            ...(list.rows.length ? [{ label: 'Exportieren (CSV)', icon: 'download' as const, run: exportCsv }] : []),
+          ])}
+      />
+      <input bind:this={fileInput} type="file" accept=".csv,text/csv" onchange={picked} hidden />
     {/if}
   {/snippet}
 

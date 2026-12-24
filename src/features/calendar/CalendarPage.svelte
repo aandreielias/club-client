@@ -12,7 +12,6 @@
   import { useCommands } from '../../lib/keyboard/useCommands.svelte';
   import { useBus } from '../../lib/bus/useBus.svelte';
   import Button from '../../ui/Button.svelte';
-  import LinkButton from '../../ui/LinkButton.svelte';
   import ChoiceGroup from '../../ui/ChoiceGroup.svelte';
 
   import Page from '../../ui/Page.svelte';
@@ -164,20 +163,17 @@
 <Page title="Kalender">
   {#snippet actions()}
     <ChoiceGroup name="calendar-view" label="Ansicht" options={CALENDAR_VIEWS} bind:value={() => model.view, (view) => view && model.setView(view)} />
-    <LinkButton href="#/calendar/absences" tooltip="Urlaub oder Verletzung eintragen: Termine an diesen Tagen zählen als „Nein“"
-      >Abwesend melden</LinkButton
-    >
+    {#if policy.canCreate()}<Button variant="primary" icon="add" onclick={newAppointment}>Neuer Termin</Button>{/if}
     <Button
-      icon="download"
+      icon="more"
       busy={exporting.busy}
-      tooltip="Termine exportieren oder den Kalender in einer Kalender-App abonnieren"
+      tooltip="Termine exportieren oder abonnieren"
       onclick={(e) =>
         openMenuAt(e.currentTarget as Element, [
           { label: 'Kommende Termine herunterladen (.ics)', icon: 'download', run: () => void exportIcs() },
           { label: 'In Kalender-App abonnieren …', icon: 'link', run: () => (subscribing = true) },
-        ])}>Exportieren</Button
-    >
-    {#if policy.canCreate()}<Button variant="primary" icon="add" onclick={newAppointment}>Neuer Termin</Button>{/if}
+        ])}
+    />
   {/snippet}
   {#snippet context()}
     {#if model.view !== 'list'}<h2 class="period" aria-live="polite">{title}</h2>{/if}

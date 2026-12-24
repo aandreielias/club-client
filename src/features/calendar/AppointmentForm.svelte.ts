@@ -46,6 +46,8 @@ export class AppointmentForm extends FormState<FormErrors> {
   /** Audience entries (`lib/reach` audienceOf), only with `FOR_CHOSEN`. */
   audience = $state<string[]>([]);
   title = $state('');
+  /** Taken when the title is left empty: Art + Für, set by the editor (it knows the labels). */
+  titleFallback = $state('');
   description = $state('');
   location = $state('');
   /** A place of the locations module; '' = free text in `location`. */
@@ -169,7 +171,7 @@ export class AppointmentForm extends FormState<FormErrors> {
       teamId: this.teamOrNull,
       audience: this.audienceValue,
       type: this.type,
-      title: this.title.trim(),
+      title: this.title.trim() || this.titleFallback,
       description: this.description.trim() || null,
       location: this.locationId ? null : this.location.trim() || null,
       locationId: this.locationId || null,
@@ -235,7 +237,7 @@ export class AppointmentForm extends FormState<FormErrors> {
 
   protected validate(): FormErrors {
     const errors: FormErrors = {};
-    const title = this.title.trim();
+    const title = this.title.trim() || this.titleFallback;
     if (!title || title.length > limits.titleMaxLength) errors.title = `Titel mit 1 bis ${limits.titleMaxLength} Zeichen angeben.`;
     if (this.description.length > limits.descriptionMaxLength) {
       errors.description = `Höchstens ${limits.descriptionMaxLength} Zeichen.`;

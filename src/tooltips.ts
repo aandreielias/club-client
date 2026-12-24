@@ -92,6 +92,7 @@ export const BUTTON_TOOLTIPS: Readonly<Record<string, ButtonTooltip>> = {
   'Liste leeren': { text: 'Abgeschlossene Uploads aus der Liste entfernen' },
   Verschieben: { text: 'In einen anderen Ordner verschieben; die Dateien sind dann für dessen Personen sichtbar' },
   'Abwesenheit eintragen': { text: 'Termine an diesen Tagen zählen als „Nein“, bis du antwortest' },
+  Teilnehmen: { text: 'Laufende Sitzung öffnen' },
   Löschen: { text: 'Endgültig löschen' },
   'Markierungen speichern': { text: 'Markierte Personen auf dem Foto speichern' },
   'Ins Team aufnehmen': { text: 'Ein Mitglied in dieses Team aufnehmen' },

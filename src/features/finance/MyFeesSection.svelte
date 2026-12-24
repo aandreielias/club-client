@@ -4,6 +4,7 @@
   import { Resource } from '../../lib/state/Resource.svelte';
   import SectionHeading from '../../ui/SectionHeading.svelte';
   import Tag from '../../ui/Tag.svelte';
+  import Icon from '../../ui/Icon.svelte';
   import BankQr from './BankQr.svelte';
   import { FINANCE_CHANGED } from './events';
   import { yearLabel } from '../../lib/time/clubYear';
@@ -33,35 +34,40 @@
 
 {#if shown.length || (!memberId && fees.value)}
   <SectionHeading title={memberId ? 'Mitgliedsbeiträge' : 'Meine Beiträge'} />
-  <ul class="rows">
-    {#each shown as c (c.id)}
-      <li>
-        <span>
-          {#if others && !memberId}{`${directory.nameOf(c.memberId)}, `}{/if}Saison {yearLabel(c.season, startMonth)}
-        </span>
-        <span class="row">
-          <span class="muted small">
-            {money(c.amountCents)}{#if c.status === 'OPEN' || c.status === 'PARTIAL'}, offen {money(c.amountCents - c.paidCents)} bis {session.format.date(
-                c.dueOn,
-              )}{/if}
+  {#if !history && shown.length && !due}
+    <!-- Start page: nothing open, so one line instead of every season. -->
+    <p>Beitrag Saison {yearLabel(Math.max(...shown.map((c) => c.season)), startMonth)} bezahlt <Icon name="check" /></p>
+  {:else}<ul class="rows">
+      {#each shown as c (c.id)}
+        <li>
+          <span>
+            {#if others && !memberId}{`${directory.nameOf(c.memberId)}, `}{/if}Saison {yearLabel(c.season, startMonth)}
           </span>
-          <Tag tone={chargeStatus(c, today).tone}>{chargeStatus(c, today).label}</Tag>
-          {#if c.payUrl}<a href={c.payUrl} target="_blank" rel="noopener noreferrer">Bezahlen</a>{/if}
-        </span>
-        {#if c.bankQr && !reader}<BankQr payload={c.bankQr} />{/if}
-        {#if history && (c.payments.length || c.note)}
-          <ul class="history muted small">
-            {#each c.payments as p (p.bookingId)}
-              <li class:cancelled={p.reversed}>{session.format.date(p.paidOn)}: {money(p.amountCents)} bezahlt{p.reversed ? ' (storniert)' : ''}</li>
-            {/each}
-            {#if c.note}<li>{c.note}</li>{/if}
-          </ul>
-        {/if}
-      </li>
-    {:else}
-      <li class="empty">Kein Mitgliedsbeitrag vorgeschrieben.</li>
-    {/each}
-  </ul>
+          <span class="row">
+            <span class="muted small">
+              {money(c.amountCents)}{#if c.status === 'OPEN' || c.status === 'PARTIAL'}, offen {money(c.amountCents - c.paidCents)} bis {session.format.date(
+                  c.dueOn,
+                )}{/if}
+            </span>
+            <Tag tone={chargeStatus(c, today).tone}>{chargeStatus(c, today).label}</Tag>
+            {#if c.payUrl}<a href={c.payUrl} target="_blank" rel="noopener noreferrer">Bezahlen</a>{/if}
+          </span>
+          {#if c.bankQr && !reader}<BankQr payload={c.bankQr} />{/if}
+          {#if history && (c.payments.length || c.note)}
+            <ul class="history muted small">
+              {#each c.payments as p (p.bookingId)}
+                <li class:cancelled={p.reversed}>
+                  {session.format.date(p.paidOn)}: {money(p.amountCents)} bezahlt{p.reversed ? ' (storniert)' : ''}
+                </li>
+              {/each}
+              {#if c.note}<li>{c.note}</li>{/if}
+            </ul>
+          {/if}
+        </li>
+      {:else}
+        <li class="empty">Kein Mitgliedsbeitrag vorgeschrieben.</li>
+      {/each}
+    </ul>{/if}
   {#if due && fees.value?.instructions}<p class="instructions small">{fees.value.instructions}</p>{/if}
 {/if}
 

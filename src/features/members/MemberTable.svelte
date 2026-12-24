@@ -9,7 +9,7 @@
   import Tag from '../../ui/Tag.svelte';
   import type { MemberListModel, MemberRow } from './MemberListModel.svelte';
 
-  /** Members as rows (members page, start page): roles and status as tags, opens in the window (name-only rows stay plain). */
+  /** Members as rows (members page, start page): roles as tags, a status other than active after the name, opens in the window (name-only rows stay plain). */
   let {
     list,
     toolbar = true,
@@ -44,8 +44,9 @@
       <span class="tags"
         >{#each member.roles as role (role)}<Tag>{ROLE_LABELS[role]}</Tag>{/each}</span
       >
-    {:else if column.key === 'status'}
-      <Tag tone={member.active ? 'green' : 'gray'}>{member.active ? 'Aktiv' : 'Inaktiv'}</Tag>
+    {:else if column.key === 'name'}
+      {list.display(member, column)}
+      {#if list.status(member)}<Tag>{list.status(member)}</Tag>{/if}
     {:else if column.key === 'email'}
       <span class="muted">{member.nameOnly ? '' : (member.email ?? 'ohne Login')}</span>
     {:else}

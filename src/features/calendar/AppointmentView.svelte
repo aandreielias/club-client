@@ -181,23 +181,46 @@
         {#if appointment.cancelled && appointment.cancelReason}
           <p class="muted">Grund der Absage: {appointment.cancelReason}</p>
         {/if}
+        {#if appointmentTypes.get(appointment.type)?.expectAnswers === 'NONE'}
+          <!-- server: attendance.answers-off — no answers for this type -->
+        {:else}
+          <SectionHeading title={respondents.length > 1 || respondents[0]?.name !== 'Ich' ? 'Zusage' : 'Meine Zusage'} />
+          {#if policy.canRespond(appointment, new Date(), deadlineHours(appointment))}
+            <AsyncView resource={detail.attendance}>
+              {#snippet children()}
+                {#if respondents.length}
+                  {#key respondents.map((r) => r.id).join()}<ResponseForm
+                      {detail}
+                      {respondents}
+                      type={appointmentTypes.get(appointment.type)}
+                    />{/key}
+                {:else}
+                  <p class="muted">{closedReason(appointment)}</p>
+                {/if}
+              {/snippet}
+            </AsyncView>
+          {:else}
+            <p class="muted">{closedReason(appointment)}</p>
+          {/if}
+        {/if}
+
         <!-- Facts left, the small map right (below on phones) when the place has a map pin. -->
         <div class="top" class:with-map={place?.lat != null}>
           <dl class="props">
             <dt>Wann</dt>
             <dd>{when(appointment)}</dd>
-            <dt>Ort</dt>
-            <dd class="place">
-              {#if appointment.locationId}
-                <RecordLink kind="location" id={appointment.locationId}>{appointment.location}</RecordLink>
-              {:else}
-                {appointment.location || '–'}
-              {/if}
-              {#if place?.address}<span class="muted">{place.address}</span>{/if}
-              {#if appointment.location}
+            {#if appointment.location}
+              <dt>Ort</dt>
+              <dd class="place">
+                {#if appointment.locationId}
+                  <RecordLink kind="location" id={appointment.locationId}>{appointment.location}</RecordLink>
+                {:else}
+                  {appointment.location}
+                {/if}
+                {#if place?.address}<span class="muted">{place.address}</span>{/if}
                 <MapButtons place={place ?? { name: appointment.location, address: null, lat: null, lng: null }} />
-              {/if}
-            </dd>
+              </dd>
+            {/if}
             {#if appointment.cabins.some(Boolean)}
               <dt>Kabinen</dt>
               <dd>
@@ -223,29 +246,6 @@
         <LinksSection model={links} editable={policy.canEdit(appointment)} />
 
         <AppointmentExtras {appointment} />
-
-        {#if appointmentTypes.get(appointment.type)?.expectAnswers === 'NONE'}
-          <!-- server: attendance.answers-off — no answers for this type -->
-        {:else}
-          <SectionHeading title={respondents.length > 1 || respondents[0]?.name !== 'Ich' ? 'Zusage' : 'Meine Zusage'} />
-          {#if policy.canRespond(appointment, new Date(), deadlineHours(appointment))}
-            <AsyncView resource={detail.attendance}>
-              {#snippet children()}
-                {#if respondents.length}
-                  {#key respondents.map((r) => r.id).join()}<ResponseForm
-                      {detail}
-                      {respondents}
-                      type={appointmentTypes.get(appointment.type)}
-                    />{/key}
-                {:else}
-                  <p class="muted">{closedReason(appointment)}</p>
-                {/if}
-              {/snippet}
-            </AsyncView>
-          {:else}
-            <p class="muted">{closedReason(appointment)}</p>
-          {/if}
-        {/if}
 
         <SectionHeading title="Teilnahme" />
         <AsyncView resource={detail.attendance}>

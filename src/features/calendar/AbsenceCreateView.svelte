@@ -14,10 +14,13 @@
   import { calendarApi } from './services';
 
   /** New absence for oneself or a minor; appointments on those days count as "Nein". Absences have no window of their own, so it closes. */
-  let { handle }: { id: string; handle: WindowHandle } = $props();
+  let { id, handle }: { id: string; handle: WindowHandle } = $props();
 
   const today = session.clock.today();
   const form = new AbsenceForm(today);
+  // Opened from a ward's profile: for that ward.
+  // svelte-ignore state_referenced_locally
+  if (session.wardIds.includes(id)) form.memberId = id;
   const save = new Action();
   const who = [{ value: '', label: 'Mich' }, ...session.wardIds.map((id) => ({ value: id, label: directory.nameOf(id) }))];
   // svelte-ignore state_referenced_locally

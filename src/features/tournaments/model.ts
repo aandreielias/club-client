@@ -154,7 +154,7 @@ export const STATUS_LABELS: Readonly<Record<TournamentStatus, string>> = {
   DONE: 'Beendet',
 };
 
-export const STATUS_TONES = { DRAFT: 'gray', GROUPS: 'blue', KO: 'purple', DONE: 'green' } as const;
+export const STATUS_TONES = { DRAFT: 'warning', GROUPS: 'success', KO: 'success', DONE: 'neutral' } as const;
 
 /** "Durchgang 2 · Feld 1": when and where a match is played; empty when not planned. */
 export const matchPlace = (m: Pick<TournamentMatch, 'wave' | 'field'>): string =>

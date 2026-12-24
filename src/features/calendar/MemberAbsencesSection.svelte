@@ -1,6 +1,6 @@
 <script lang="ts">
   import { bus, pendingDeletes, session } from '../../lib/container';
-  import { NAVIGATE } from '../../channels';
+  import { NAVIGATE, WINDOW_OPEN } from '../../channels';
   import { useBus } from '../../lib/bus/useBus.svelte';
   import type { MenuEntry } from '../../lib/overlay/ContextMenuService.svelte';
   import { Resource } from '../../lib/state/Resource.svelte';
@@ -48,8 +48,14 @@
   }
 </script>
 
-{#if shown.length}
-  <SectionHeading title="Abwesenheiten" hint="Heute und später. Termine an diesen Tagen zählen als „Nein“, bis eine andere Antwort kommt." />
+{#if shown.length || (owner && absences.value)}
+  <SectionHeading title="Abwesenheiten" hint="Heute und später. Termine an diesen Tagen zählen als „Nein“, bis eine andere Antwort kommt.">
+    {#snippet actions()}
+      {#if owner}<Button size="sm" variant="ghost" icon="add" onclick={() => bus.publish(WINDOW_OPEN, { kind: 'absence-new', id: memberId })}
+          >Abwesenheit eintragen</Button
+        >{/if}
+    {/snippet}
+  </SectionHeading>
   <ul class="rows">
     {#each shown as absence (absence.id)}
       <li {@attach owner ? menu(() => rowMenu(absence)) : undefined}>

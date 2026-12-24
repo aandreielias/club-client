@@ -17,6 +17,8 @@ import ChevronDown from '@lucide/svelte/icons/chevron-down';
 import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 import ChevronRight from '@lucide/svelte/icons/chevron-right';
 import CircleAlert from '@lucide/svelte/icons/circle-alert';
+import Circle from '@lucide/svelte/icons/circle';
+import CircleCheck from '@lucide/svelte/icons/circle-check';
 import CircleHelp from '@lucide/svelte/icons/circle-question-mark';
 import Info from '@lucide/svelte/icons/info';
 import Command from '@lucide/svelte/icons/command';
@@ -152,6 +154,8 @@ export const ICONS = {
   expand: ChevronDown,
   sort: ArrowUpDown,
   check: Check,
+  circle: Circle,
+  circleCheck: CircleCheck,
   alert: CircleAlert,
   help: CircleHelp,
   info: Info,

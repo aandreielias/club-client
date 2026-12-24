@@ -8,6 +8,7 @@ import { detailRoute, type Feature } from '../Feature';
 import { appointmentTypes, calendarSettings } from './services';
 import { CALENDAR_MESSAGES } from './messages';
 
+const AgendaHome = lazy(() => import('./AgendaHome.svelte'));
 const CalendarHome = lazy(() => import('./CalendarHome.svelte'));
 const OpenAnswersHome = lazy(() => import('./OpenAnswersHome.svelte'));
 const AppointmentCreateView = lazy(() => import('./AppointmentCreateView.svelte'));
@@ -72,6 +73,7 @@ export const calendarFeature: Feature = {
   messages: CALENDAR_MESSAGES,
   home: [
     { id: 'open-answers', label: 'Offene Zusagen', component: OpenAnswersHome, defaultShown: true },
+    { id: 'agenda', label: 'Die nächsten Tage', component: AgendaHome, defaultShown: true },
     { id: 'calendar', label: 'Termine', component: CalendarHome },
   ],
   links: [{ server: '/appointments/:id', to: ({ id }) => ({ window: { kind: 'appointment', id } }) }],

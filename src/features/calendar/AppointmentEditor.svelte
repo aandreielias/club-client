@@ -55,8 +55,17 @@
         ],
   );
 
-  /** Places of the club, plus free text for one-off places (a beach court, the opponent's hall). */
-  const OTHER = '';
+  const suggestion = $derived(
+    [appointmentTypes.label(form.type), form.teamOrNull ? directory.teamName(form.teamOrNull) : null].filter(Boolean).join(' '),
+  );
+  $effect(() => {
+    form.titleFallback = suggestion;
+  });
+
+  /** Places of the club, plus free text for one-off places (a beach court, the opponent's hall); nothing chosen at first. */
+  const OTHER = '@other';
+  // svelte-ignore state_referenced_locally
+  let otherPlace = $state(!form.locationId && !!form.location);
   // undefined while loading: the "no places yet" hint waits for the answer.
   let places = $state<Location[]>();
   locationsApi.list().then(
@@ -71,7 +80,7 @@
 
 <EditorForm {action} {submitLabel} {oncancel} {onsubmit} validate={form}>
   <Field label="Titel" error={form.error('title')}>
-    <input bind:value={form.title} maxlength={limits.titleMaxLength} required />
+    <input bind:value={form.title} maxlength={limits.titleMaxLength} placeholder={suggestion} />
   </Field>
 
   <div class="grid-2">
@@ -105,9 +114,19 @@
 
   <div class="grid-2">
     <Field label="Ort" hint={places && !places.length ? 'Orte trägst du unter „Orte“ ein.' : undefined}>
-      <Select bind:value={form.locationId} options={placeOptions} />
+      <Select
+        bind:value={
+          () => form.locationId || (otherPlace ? OTHER : ''),
+          (value) => {
+            otherPlace = value === OTHER;
+            form.locationId = otherPlace ? '' : value;
+          }
+        }
+        options={placeOptions}
+        placeholder="Ort wählen"
+      />
     </Field>
-    {#if form.locationId === OTHER}
+    {#if otherPlace}
       <Field label="Anderer Ort" error={form.error('location')}>
         <input bind:value={form.location} maxlength={limits.locationMaxLength} placeholder="z. B. Halle des Gegners" />
       </Field>

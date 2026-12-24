@@ -1,5 +1,5 @@
-import { attempt, inWindow, type RecordActionProvider } from '../../lib/actions/RecordActions';
-import { bus, pendingDeletes } from '../../lib/container';
+import { attempt, confirmed, inWindow, type RecordActionProvider } from '../../lib/actions/RecordActions';
+import { bus } from '../../lib/container';
 import type { Tournament } from './model';
 import { tournamentPolicy as policy, tournamentsApi } from './services';
 
@@ -29,7 +29,18 @@ export const tournamentActions: RecordActionProvider<Tournament> = {
             danger: true,
             group: 'edit',
             leaves: true,
-            run: () => pendingDeletes.schedule({ ids: [t.id], text: `„${t.name}“ gelöscht.`, commit: () => tournamentsApi.delete(t.id) }),
+            run: () =>
+              confirmed(
+                bus,
+                {
+                  title: 'Turnier löschen?',
+                  message: `„${t.name}“ wird mit allen Spielen endgültig gelöscht.`,
+                  confirmLabel: 'Löschen',
+                  danger: true,
+                },
+                () => tournamentsApi.delete(t.id),
+                'Turnier gelöscht.',
+              ),
           },
         ]
       : []),
